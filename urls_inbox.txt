@@ -1,0 +1,4 @@
+# 每行放一个爆款内容、文章或主页链接（# 开头为注释）
+# 用法：
+#   .venv/bin/python scripts/fetch.py --file urls_inbox.txt
+# 抓完后直接把 raw/ 下的文件交给 Antigravity 拆解入库，或按 SKILL.md 流程执行

@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>锋速体育 · 每日商业逻辑复盘内参</title>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --nav-bg: rgba(247, 246, 242, 0.88);
+      --sticky-bg: rgba(255, 255, 255, 0.94);
+      --surface: #FFFFFF;
+      --surface-warm: #FAF8F3;
+      --surface-tea: #FAF6EE;
+      --tea-text: #5C4727;
+      --text: #1F1E1B;
+      --text-2: #3F3D38;
+      --muted: #6E6A63;
+      --border: rgba(28, 25, 23, 0.08);
+      --ink-blue: #1E3A5F;
+      --ink-blue-soft: #EEF3F8;
+      --sage: #2E6B62;
+      --star: #D97706;
+      --star-bg: #FFFBEB;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(28, 25, 23, 0.045);
+      --body-size: 15px;
+      --body-lh: 1.85;
+      --serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+    }
+    body.dark-mode {
+      --bg: #171614;
+      --nav-bg: rgba(23, 22, 20, 0.88);
+      --sticky-bg: rgba(33, 32, 29, 0.94);
+      --surface: #21201D;
+      --surface-warm: #2A2824;
+      --surface-tea: #2B251B;
+      --tea-text: #E2C693;
+      --text: #E7E3DA;
+      --text-2: #C9C3B8;
+      --muted: #989286;
+      --border: rgba(231, 227, 218, 0.1);
+      --ink-blue: #8AB4E8;
+      --ink-blue-soft: rgba(138, 180, 232, 0.14);
+      --sage: #6CC4B5;
+      --star: #FBBF24;
+      --star-bg: rgba(251, 191, 36, 0.14);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+    body.large-text { --body-size: 17px; --body-lh: 1.92; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--body-size);
+      line-height: var(--body-lh);
+      letter-spacing: 0.012em;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .glass-nav {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 0 20px;
+    }
+    .nav-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 60px; padding: 6px 0;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand-title { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--text); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 4px; background: rgba(128,128,128,0.09); padding: 3px; border-radius: 10px; }
+    .tab-btn {
+      border: none; background: transparent; padding: 6px 13px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--ink-blue); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .pill-toggle { display: flex; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; overflow: hidden; }
+    .pill-btn { border: none; background: transparent; padding: 5px 9px; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .pill-btn.active { background: var(--ink-blue-soft); color: var(--ink-blue); font-weight: 600; }
+
+    .main { max-width: 960px; margin: 24px auto 76px; padding: 0 20px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .today-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .date-picker-wrap, .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .progress-track { width: 96px; height: 6px; background: rgba(128,128,128,0.16); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--sage); border-radius: 999px; transition: width 0.25s ease; }
+
+    .thesis-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 36px;
+    }
+    .eyebrow { font-size: 12px; font-weight: 600; color: var(--sage); letter-spacing: 0.06em; margin-bottom: 8px; }
+    .thesis-card h1 { font-family: var(--serif); margin: 0 0 12px; font-size: 22px; line-height: 1.48; }
+    .thesis-card p { margin: 0; color: var(--text-2); max-width: 42em; }
+
+    .sec-head {
+      margin: 36px 0 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px;
+    }
+    .sec-head h2 { font-family: var(--serif); margin: 0; font-size: 18px; font-weight: 700; }
+    .sec-head span { font-size: 13px; color: var(--muted); }
+
+    /* Ghost-UI 极简列表 */
+    .daily-list {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .daily-item {
+      padding: 18px 24px; cursor: pointer; transition: background 0.14s ease;
+    }
+    .daily-item + .daily-item { border-top: 1px solid var(--border); }
+    .daily-item:hover { background: var(--surface-warm); }
+    .daily-item.is-read { opacity: 0.68; }
+    .daily-row { display: flex; align-items: flex-start; gap: 12px; }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; background: var(--ink-blue); }
+    .daily-item.is-read .unread-dot { background: rgba(128,128,128,0.28); }
+    .daily-content { flex: 1; min-width: 0; }
+    .daily-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px; color: var(--muted); margin-bottom: 4px;
+    }
+    .daily-right-meta { display: flex; align-items: center; gap: 10px; }
+    .daily-item h4 { margin: 0 0 4px; font-size: 16px; line-height: 1.5; color: var(--text); }
+    .daily-item p {
+      margin: 0; font-size: 13.5px; color: var(--muted); max-width: 46em;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .note-badge {
+      display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 999px;
+      background: var(--ink-blue-soft); color: var(--ink-blue); margin-left: 6px; font-weight: 500;
+    }
+    .icon-star {
+      border: none; background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+    }
+    .icon-star:hover { background: rgba(128,128,128,0.1); }
+    .icon-star.starred { color: var(--star); }
+
+    .angles-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px 26px; box-shadow: var(--shadow);
+    }
+    .angle-tabs-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .angle-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .angle-pill {
+      border: 1px solid var(--border); background: var(--surface-warm); color: var(--muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .angle-pill.active { background: var(--ink-blue); color: var(--bg); border-color: var(--ink-blue); }
+    .angle-block + .angle-block { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .angle-block h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--ink-blue); }
+    .angle-block p { margin: 0 0 12px; color: var(--text-2); max-width: 44em; }
+    .tradeoff-quote {
+      background: var(--surface-tea); border-left: 3px solid #D4A359; border-radius: 0 10px 10px 0;
+      padding: 10px 14px; font-size: 13.5px; color: var(--tea-text); max-width: 44em;
+    }
+
+    /* 思维模型书架 */
+    .shelf-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 24px; box-shadow: var(--shadow); margin-bottom: 24px;
+    }
+    .shelf-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .shelf-pill {
+      border: 1px solid var(--border); background: var(--surface-warm); color: var(--ink-blue);
+      padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .shelf-pill:hover { background: var(--ink-blue-soft); }
+
+    .dim-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .dim-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    }
+    .dim-num { font-size: 12px; font-weight: 700; color: var(--ink-blue); letter-spacing: 0.08em; }
+    .dim-card h3 { font-family: var(--serif); margin: 0; font-size: 17px; line-height: 1.45; }
+    .dim-q { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+    .mech-list { margin: 4px 0 0; padding: 12px 14px 12px 28px; background: var(--surface-warm); border-radius: 10px; }
+    .mech-list li { font-size: 13.5px; color: var(--text-2); margin-bottom: 5px; }
+    .deep-box { display: none; font-size: 14px; color: var(--text-2); padding-top: 10px; border-top: 1px dashed var(--border); }
+    .deep-box.open { display: block; }
+    .rel-cases { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .rel-pill {
+      border: 1px solid var(--border); background: var(--ink-blue-soft); color: var(--ink-blue);
+      font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .evo-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 26px; box-shadow: var(--shadow); }
+    .evo-item { padding-left: 16px; border-left: 2px solid var(--ink-blue-soft); }
+    .evo-item + .evo-item { margin-top: 16px; }
+    .evo-meta { font-size: 13px; font-weight: 600; color: var(--ink-blue); margin-bottom: 4px; }
+    .evo-item p { margin: 0; color: var(--text-2); font-size: 14px; }
+
+    /* 归档页 */
+    .archive-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .status-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .status-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .status-pill.active { background: var(--ink-blue); color: var(--bg); border-color: var(--ink-blue); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .search-box {
+      flex: 1 1 220px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: var(--surface); color: var(--text); outline: none;
+    }
+    select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; background: var(--surface); color: var(--text); }
+    .date-group-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 22px 0 8px; }
+    .compact-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .compact-row { padding: 15px 20px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+    .compact-row + .compact-row { border-top: 1px solid var(--border); }
+    .compact-row:hover { background: var(--surface-warm); }
+    .compact-row.is-read { opacity: 0.68; }
+    .compact-main { flex: 1; min-width: 0; }
+    .compact-title { font-size: 15.5px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .compact-sub { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .compact-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .cases-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card.is-read { opacity: 0.72; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; font-weight: 500; }
+    .badge-model { background: var(--ink-blue-soft); color: var(--ink-blue); }
+    .badge-plat { background: var(--surface-warm); color: var(--muted); }
+    .card h3 { margin: 0; font-size: 16.5px; line-height: 1.45; }
+    .logic-quote { background: var(--surface-warm); border-radius: 10px; padding: 11px 13px; font-size: 13.5px; color: var(--text-2); }
+    .card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
+    .load-more-wrap { text-align: center; margin-top: 20px; }
+
+    /* 阅读器抽屉 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 18, 16, 0.42); backdrop-filter: blur(4px);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .drawer { width: min(760px, 100vw); height: 100vh; background: var(--surface); overflow-y: auto; box-shadow: -12px 0 40px rgba(0,0,0,0.22); }
+    .drawer-sticky {
+      position: sticky; top: 0; z-index: 5; background: var(--sticky-bg); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .read-progress { position: sticky; top: 53px; z-index: 5; height: 2px; background: transparent; }
+    .read-progress-bar { height: 100%; width: 0%; background: var(--sage); transition: width 0.08s linear; }
+    .anchor-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 24px; background: var(--surface-warm); border-bottom: 1px solid var(--border); }
+    .anchor-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .anchor-btn:hover { color: var(--ink-blue); border-color: var(--ink-blue); }
+    .drawer-body { max-width: 42em; margin: 0 auto; padding: 24px 24px 64px; }
+    .drawer-body h2 { font-family: var(--serif); margin: 10px 0 12px; font-size: 21px; line-height: 1.45; }
+    .reader-sec { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .reader-sec h4 { margin: 0 0 10px; font-size: 15px; color: var(--ink-blue); }
+    .kv { margin-bottom: 9px; color: var(--text-2); }
+    .kv strong { color: var(--text); }
+    ul, ol { margin: 6px 0 0; padding-left: 20px; }
+    li { margin-bottom: 5px; color: var(--text-2); }
+    .note-box {
+      width: 100%; min-height: 82px; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-warm); color: var(--text);
+      font-family: inherit; font-size: 14px; line-height: 1.6; resize: vertical; outline: none;
+    }
+    .note-box:focus { border-color: var(--ink-blue); }
+    .drawer-pager {
+      margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .ghost-btn {
+      border: 1px solid var(--border); background: var(--surface-warm); color: var(--ink-blue);
+      padding: 5px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .btn-primary { background: var(--ink-blue); color: var(--bg); border-color: var(--ink-blue); }
+    a { color: var(--ink-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 720px) {
+      .dim-grid, .cases-grid { grid-template-columns: 1fr; }
+      .thesis-card, .dim-card, .angles-shell, .evo-list, .shelf-card { padding: 18px 16px; }
+      .daily-item, .compact-row { padding: 15px 16px; }
+      .drawer-sticky, .anchor-bar, .drawer-body { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="glass-nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-title">锋速体育 · 商业逻辑内参</span>
+        <span class="brand-sub" id="navDate"></span>
+      </div>
+      <div class="nav-right">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="today">今日复盘</button>
+          <button class="tab-btn" data-tab="logic">逻辑体系</button>
+          <button class="tab-btn" data-tab="archive">案例归档</button>
+        </div>
+        <div class="pill-toggle" title="切换日间/柔暗模式">
+          <button class="pill-btn active" id="themeDay">日间</button>
+          <button class="pill-btn" id="themeNight">柔暗</button>
+        </div>
+        <div class="pill-toggle" title="切换阅读字号">
+          <button class="pill-btn active" id="fontStd">标准</button>
+          <button class="pill-btn" id="fontLg">大字</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="panel active" id="panel-today"></section>
+    <section class="panel" id="panel-logic"></section>
+    <section class="panel" id="panel-archive">
+      <div class="archive-top">
+        <div class="status-pills" id="statusPills">
+          <button class="status-pill active" data-status="all">全部</button>
+          <button class="status-pill" data-status="unread">未读</button>
+          <button class="status-pill" data-status="starred">★ 收藏</button>
+          <button class="status-pill" data-status="noted">✎ 有笔记</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="ghost-btn" id="exportNotesBtn">导出我的笔记</button>
+          <div class="tabs">
+            <button class="tab-btn active" id="viewCompactBtn">目录</button>
+            <button class="tab-btn" id="viewCardBtn">卡片</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="search" class="search-box" type="search" placeholder="按 / 快速搜索：标题、思维模型、逻辑或边界条件..." />
+        <select id="modelFilter"><option value="">全部思维模型</option></select>
+        <select id="platFilter"><option value="">全部平台</option></select>
+        <select id="indFilter"><option value="">全部行业</option></select>
+      </div>
+      <div id="archiveListWrap"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="backdrop">
+    <div class="drawer" id="drawer"></div>
+  </div>
+
+  <script>
+    const DATA = {"summary": {"updated_at": "2026-11-30", "core_thesis": {"title": "商业流量正在从「买曝光赌概率」全面转向「用真实证据做前置筛选」", "body": "综合今日抓取的 5 篇跨行业实战与财报数据，一个清晰的底层规律浮出水面：无论在抖音、小红书、私域还是出海市场，单纯靠低价内卷或泛娱乐涨粉已经很难算平账。真正跑通正循环的生意，本质上都在做同一件事——把隐性的产品工艺、交付能力与真实成交现场，翻译成买家看得懂的「可验证证据」，在客户开口之前就完成自我筛选与信任前置。"}, "logic_dimensions": [{"dimension": "一、流量与获客底层逻辑：筛选大于说服", "core_question": "为什么百万播放可能 0 成交，而几千播放却能稳定带来高意向 B 端询盘？", "deep_analysis": "传统流量思维追求「漏斗顶部越宽越好」，但在高客单或 B 端采购场景里，泛流量不仅不产生转化，反而会拉乱账号标签、稀释客服精力。优家工场的实战与小红书双11趋势共同印证了「筛选大于说服」：当内容开头或标题直接锁定细分场景、具体面料或真实价格区间时，算法会自动把非目标人群过滤掉，留下的虽然曝光基数小，但决策意愿极强。流量的核心不再是娱乐停留，而是帮精准买家完成自我识别。", "key_mechanisms": ["颗粒度决定精准度：把宽泛品类词拆细到「具体面料+风格+使用场景」，直接截胡带着明确需求搜索的买家。", "价格预期前置：隐晦不报价只会换来无效咨询；给出合理的区间参考，本身就是最高效的客户筛选器。", "内容场与搜索场分工：短视频/图文负责激发认知，搜索词与商品卡负责承接比较，缺一不可。"], "related_cases": ["线索型私域的「点-线-面」协同与老板IP筛选机制", "小红书搜索前置信号：材质与风格词如何截胡高意向新客"]}, {"dimension": "二、信任建立与成交心理学：过程透明化与反逼单", "core_question": "重决策客户（B端代理、团单采购）在掏钱前，心里真正卡住的最后一关是什么？", "deep_analysis": "B 端与高客单买家并非只看最低价，他们真正害怕的是「货不对板、交期扯皮、售后找不到人」。过去很多团队习惯用电话轰炸和强逼单来推成交，结果越推越远。高转化案例的共同做法是「信任前置+过程透明」：把决策拆成多轮线上查证与线下验真，让老板或一线团队直接出现在真实交付和问题处理现场。当买家看到你敢把「出了问题怎么解决」摆在台面上讲，心理防线就会大幅降低。", "key_mechanisms": ["一号位人格背书：机构官方号冷冰冰，有血有肉的老板/创始人讲真实案例，更容易建立第一层信任。", "多角色视角互补：品牌号证规模、老板号证担当、工艺/服务号证细节，从多个切面消除单点信息怀疑。", "顺应长决策周期：不求一次触达当场成交，而是在客户反复比价期间持续提供专业参照，成为最终备选里的第一顺位。"], "related_cases": ["线索型私域的「点-线-面」协同与老板IP筛选机制", "2027品牌出海与双11新规则：AI检索时代的事实证据资产"]}, {"dimension": "三、产品价值翻译与供给逻辑：隐性工艺显性化", "core_question": "源头工厂明明有好面料、好做工，为什么客户还是只跟你拼几块钱差价？", "deep_analysis": "北鼎、科沃斯、海尔以及 FILA GOLF 的案例揭示了一个制造企业的普遍盲区：技术与工艺领先，不等于买家能感知到。工厂习惯讲「克重、支数、四针六线」，但买家大脑里想的是「穿上去闷不闷、洗十次掉不掉色、好不好卖」。当品牌把抽象工艺翻译成「3D运动分区」「干涸污渍一冲即净」等肉眼可见的场景测试，甚至从评论区直接汲取研发灵感时，产品就从同质化通货变成了有议价权的解决方案。", "key_mechanisms": ["技术语言生活化：把工业参数转化为直观的对比画面或体感词，降低买家的理解门槛。", "功能结构体系化命名：给核心工艺起一个容易记住且指向明确痛点的名字，是摆脱纯价格战的起点。", "需求反向驱动供给：评论区与一线客服的高频吐槽，往往比闭门研发更容易跑出高确定性新品。"], "related_cases": ["上市公司财报里的抖音生意经：场景实测与评论区共创逻辑", "FILA GOLF 雪山实战：如何用极限场景与工程分区撑起高溢价"]}, {"dimension": "四、商业复利与长期护城河：从一次性交易到信用资产", "core_question": "当投流成本越来越贵，什么东西能随着时间推移越做越省钱？", "deep_analysis": "单靠买量做一次性交易，ROI 只会随着竞争加剧不断下滑。所有长期跑赢大盘的案例都在构建「可复利资产」：一方面是老客转介绍与跨品类复购（如买过单品再带整套装备），另一方面则是 2026–2027 年正在加速形成的新变量——AI 搜索信用资产。当越来越多采购商习惯先问 AI「哪家源头供应商靠谱」时，全网口径一致、有第三方实测和真实履历支撑的工厂，会直接获得免费且高信任的检索推荐。", "key_mechanisms": ["用高转化率对冲流量涨价：只要后端转化与复购够稳，前端就能承受更高的获取成本。", "跨品类连带放大单客价值：把单一爆品作为信任入口，自然延伸至关联系列产品，摊薄获客成本。", "结构化事实资产：在 AI 时代，干净、统一、可核查的事实信息本身就是最高效的长期流量入口。"], "related_cases": ["2027品牌出海与双11新规则：AI检索时代的事实证据资产", "上市公司财报里的抖音生意经：场景实测与评论区共创逻辑"]}], "b2b_thinking_angles": [{"angle_name": "视角一：关于「信任成本」的再思考（从卖货思维转向云验厂思维）", "reasoning": "球衣定制属于典型非标品，B 端代理、训练营或学校团单最担心的不是贵三五块钱，而是大货色差、尺码不准和补单断货。结合优家工场与制造企业财报的逻辑，与其在内容里反复强调「我们是源头工厂、价格最低」，不如思考如何把桂平木乐 3000㎡ 车间、100 多台设备以及日常处理补单/售后的真实过程透明化，让客户在联系之前就觉得「这家厂稳、不扯皮」。", "trade_offs": "边界与权衡：过度曝光真实生产细节可能引来同行模仿版型，且展示真实区间价会直接挡掉只图几块钱超低价的客户——但这恰恰能省下大量无效询盘时间。"}, {"angle_name": "视角二：关于「产品差异化」的再思考（从全品类铺货转向拳头工艺表达）", "reasoning": "锋速体育拥有八大系列、5000+ 款以及周更 200+ 新款的研发底座，这是极强的硬实力；但在传播端，如果什么款都推，客户反而记不住。参考 FILA GOLF 与小红书搜索趋势，可以思考把其中 1–2 个主力面料或剪裁优势，翻译成买家听得懂的场景语言（如针对大幅度挥臂/暴汗场景的透气分区与抗拉走线），并用微距或极端对比方式呈现出来，帮下游代理商找到一个「能卖得上价」的理由。", "trade_offs": "边界与权衡：聚焦少数拳头概念会减少其他常规款的曝光机会，且需要后端车间在大货交付时严格兑现宣传的工艺标准，否则口碑反噬极快。"}, {"angle_name": "视角三：关于「获客漏斗」的再思考（小 B 试单作为大 B 转化的杠杆）", "reasoning": "很多源头厂习惯只盯 500 套以上的大单，但小红书报告和线索私域案例都指出：当下大量增长来自高意向新客的小批量切入。锋速本身具备现货 5 套起、数码定制 10 套起、补单 2 套起的柔性供应链优势，从商业逻辑上看，这其实是一张极佳的「低阻力入场券」——先用低门槛让小代理、训练营教练或俱乐部主理人体验一次交付品质，再通过稳定返单与连带训练服逐步放大单客生命周期价值。", "trade_offs": "边界与权衡：小单和补单频次高、沟通碎，如果缺乏标准化的区间报价单、尺码表和样衣流程，极易拖累客服和车间人效，必须先理顺承接流程。"}, {"angle_name": "视角四：关于「长效复利与 GEO」的再思考（为未来 1–2 年的 AI 比价提前蓄水）", "reasoning": "2027 出海与双11报告点出了一个不可逆的变化：AI 只负责筛选比价，不负责凭空种草。对于同时布局国内代理与未来出海的球衣工厂而言，现在把官网、公众号、知乎、社媒上的产能数据、起订量、服务过的 1096 家训练营及赛事供货事实整理成完全一致、无夸大冲突的结构化内容，短期看是提升 B 端专业度，长期看是在为 AI 搜索推荐积累不可替代的信用资产。", "trade_offs": "边界与权衡：事实资产建设见效慢，短期内不会像爆款投流那样立刻带来海量私信，更适合作为企业长期基建持续沉淀，而不宜拿来考核短期 ROI。"}], "evolution_log": [{"date": "2026-11-30", "milestone": "第 1 期思维框架建立：完成 5 个跨行业实时案例的底层逻辑拆解", "takeaway": "确立了四条核心认知基线：① 流量重「筛选」而非泛曝光；② B端信任靠「过程透明与问题解决」而非口号；③ 工艺必须翻译成「可视化对比结果」；④ 统一干净的事实资产是 AI 时代与出海的底层信用。"}]}, "cases": [{"id": "20261130-xhs-search-fabric-style-signal", "title": "小红书搜索前置信号：材质与风格词如何截胡高意向新客", "source_title": "小红书双11报告解读：消费趋势变化中，商家有哪些新机会？", "source_url": "https://m.ebrun.com/726219.html", "platform": "小红书", "market": "国内", "industry": "服饰与消费品", "captured_at": "2026-11-30", "published_at": "2026-11-27", "core_logic": "消费者在小红书的决策起点已经大幅前置：过去面料和风格是详情页角落的附属信息，如今直接变成了搜索框的第一关键词。谁能在标题与首图精准承接「细分材质+特定风格」的颗粒度需求，就能绕开同质化红海，低成本截胡高占比新客。", "mental_models": ["搜索决策前置", "颗粒度词截胡", "高客单新客破圈", "悦己社交晒点"], "business_essence": {"revenue_source": "2026 年小红书市集消费趋势报告披露的服饰、运动及高客单商家成交数据", "real_evidence": ["百万单品成交中超 80% 来自新客户；5000 元以上高客单订单中，新客占比仍超过 60%", "服饰商家案例：Eaus 针织新客占比超 69%，玫瑰是玫瑰盒子新客占比超 57%", "搜索结构：单品 Top50 搜索前缀中约一半指向材质/面料，约三分之一指向中古、新中式、老钱风、简约等风格词"], "underlying_economics": "传统货架电商按宽泛大词竞价，头部商家垄断流量且新客成本极高；小红书通过极细颗粒度的「材质+风格」长尾词实现精准供需匹配，让中小特色商家与源头工厂有机会在不烧天价广告费的前提下，直接拿到高意愿新客。"}, "traffic_logic": {"attention_mechanism": "笔记封面与标题直接回应用户的「前置自我筛选词」，用具体材质纹理或明确风格场景替代泛泛的促销口号。", "platform_dynamics": "平台用户买前主动搜索率极高，如果供给端在笔记标题和正文里没有写清具体面料与风格属性，系统会在第一道搜索筛选关口直接将其过滤掉。", "psychological_drivers": ["舒服回归与风格辨识度：人们既要穿着舒适（如冲锋衣 GMV 增 1.5 倍），又拒绝千篇一律的撞衫", "情绪价值外溢：即使小批量购买，也看重产品是否具备「拍出来好看、有品味」的晒圈属性"]}, "conversion_logic": {"trust_architecture": ["微距面料实拍与真人不同身材上身对比，打消「网图与实物不符」的顾虑", "以采购避坑、选品经验等利他视角切入，降低用户对硬广的排斥"], "decision_path": ["1. 带着明确「面料+风格」关键词主动搜索", "2. 浏览 3-5 篇实拍笔记做信息比对与口碑核查", "3. 对能承接小批量试单或设计感突出的商家发起私信询盘", "4. 交付超出预期后在社交平台自发晒图，反哺品牌搜索口碑"], "compounding_loop": "精准搜索承接新客 → 高审美交付激发用户自发晒图 → 晒图丰富平台搜索口碑池 → 吸引更多同类新客。"}, "critical_thinking": {"prerequisites": ["产品本身必须在面料质感或版型风格上有真实亮点，经得起微距实拍和买家对比", "内容调性必须克制，强行发工厂硬广通稿容易被平台限流或被用户直接划走"], "failure_modes": ["误区一：标题只写「源头工厂直销、全网最低价」，完全错过材质与风格搜索流量", "误区二：只放白底抠图或过度修图的模特照，缺乏真实材质细节与日常上身参考"]}, "b2b_reference_angles": {"product_supply": "球衣定制的末端使用者（高校社团、飞盘/篮球俱乐部、企业团建）越来越看重「上身版型不土、面料透气不透肉」。把常规款按「美式复古、新中式国潮、极简学院风」等风格语言归类，并明确标注细分面料特性，比只按货号编号更容易被新一代采购者看中。", "traffic_trust": "小红书上活跃着大量小 B 买手、社群主理人与自主找厂的球队负责人。锋速「数码定制 10 套起、现货 5 套起」的低起订门槛，恰好契合这类群体「既要源头厂品质与价格，又无法一次性吃下几百套大货」的真实痛点。", "channel_compounding": "如果每一批交付出去的球队定制服都能附带好看的配色设计与版型质感，队员们在小红书或朋友圈自发晒球场合照时，本身就在帮源头工厂做免费的风格背书。"}, "tags": ["搜索前置", "细分面料", "风格心智", "新客增长", "小B买手"], "read_minutes": 3}, {"id": "20261130-lead-private-domain-boss-ip", "title": "线索型私域的「点-线-面」协同与老板 IP 筛选机制", "source_title": "获客成本直降50%，转化还能翻倍？一个案例讲透“线索型私域”的打法新范式", "source_url": "https://www.woshipm.com/operate/6298442.html", "platform": "抖音 / 小红书 / 视频号", "market": "国内", "industry": "高客单定制/服务业", "captured_at": "2026-11-30", "published_at": "2025-11-27", "core_logic": "高客单非标生意真正卡住成交的不是曝光量，而是信任成本。当老板本人站到真实交付现场拆解客户案例与价格区间时，低效的泛流量会被自然过滤，留下的高意向线索在私域通过「前置服务」而非强逼单完成转化，从而把成交率拉高一倍、把单客获取成本压低一半。", "mental_models": ["筛选大于说服", "信任前置", "多角色视角矩阵", "反逼单长周期经营"], "business_essence": {"revenue_source": "优家工场高客单家装定制服务（十万至几十万级非标交付）", "real_evidence": ["传统线下渠道与纯投流行业均值：电话接通率仅 2%-6%，线上投流线索转化率约 3%，单客获客成本摊分超 1-2 万元", "重构后结果：线索成交率提升至 8%（高于行业均值一倍以上），老客转介绍比例超 30%，整体获客成本费率下降 50%", "粉丝规模特征：三平台合计刚过 10 万粉即跑通盈利模型，不依赖千万级泛粉"], "underlying_economics": "传统模式在前端买大量低质线索（70%无效），靠后端高压电销强洗，导致单位成交成本畸高；新范式把成本花在「用真实内容做前置筛选」，前端曝光变小但线索纯度翻倍，后端服务承接压力反而下降，老客转介绍进一步拉低综合获客成本。"}, "traffic_logic": {"attention_mechanism": "放弃追逐百万播放的行业泛科普，改用「老板在现场 + 真实交付过程 + 透明预算区间」的强真实感叙事吸引正在做采购功课的目标人群。", "platform_dynamics": "算法根据内容的互动人群反推标签：泛娱乐内容吸引看热闹的人，而包含具体报价、工艺细节与问题解决的内容，会让平台自动把视频推给有真实需求的潜在买家（哪怕单条仅 5000-10 万播放，也能带来 5-30 条高意向咨询）。", "psychological_drivers": ["价格确定性心理：不给预算预期，客户怕被「看人下菜碟」，宁可划走也不敢问", "问题解决预期：客户知道定制不可能零瑕疵，看到团队如何坦然面对并解决施工/交付问题，反而产生安全感", "多视角交叉印证：只看老板讲怕吹牛，同时看到品牌官号和一线设计师/工艺号讲细节，会形成立体信任"]}, "conversion_logic": {"trust_architecture": ["第一层（一号位担当）：老板出镜绑定个人信用，证明公司重视交付", "第二层（真实案例）：带着团队在真实项目现场讲过程，而非晒精修效果图", "第三层（多角色矩阵）：品牌号证实力、老板号讲案例与解决力、专业岗号讲技术细节"], "decision_path": ["1. 公域刷到真实案例与预算拆解，产生初步信任", "2. 线下/私域多轮比价与查证（可能长达数周或数月）", "3. 回到线上或私信反复核对口碑与细节，淘汰不透明商家", "4. 因私域前期不骚扰、服务前置且专业度稳，最终回头签约"], "compounding_loop": "高质量交付带来超 30% 的老客转介绍，老客现场出镜或口碑又成为下一轮公域视频的真实素材，形成信任复利。"}, "critical_thinking": {"prerequisites": ["后端必须有真实的交付与服务团队支撑，如果前端老板承诺得很好、后端跟不上，老板 IP 反而会成为负资产", "老板或一号位需要具备基本表达意愿与真实服务心态，且能接受「播放量不高但咨询精准」的节奏"], "failure_modes": ["误区一：把老板号做成行业搞笑/泛科普号，百万播放却 0 有效咨询", "误区二：只晒精修成品图、回避真实价格区间，导致客户看完依然不敢询盘", "误区三：把所有账号都押在某个员工个人身上，员工一旦离职账号即废（矩阵号应突出团队与工厂系统能力）"]}, "b2b_reference_angles": {"product_supply": "球衣定制同属非标多环节交付（选面料、打版、热升华印染、印号、补单）。把「如何处理小批量补单（如 2 套起补）」「出现印号偏差怎么按规则补救」讲透，往往比单纯展示成品图更能打动怕扯皮的 B 端采购。", "traffic_trust": "可参考「多视角矩阵」思路：品牌号展示桂平木乐 3000㎡ 工厂规模与日产 1 万套实力，主理人/老板视角讲真实团单的成本构成与区间报价（如 30-55 元/套数码定制区间怎么来的），业务/打版视角讲面料与走线细节。", "channel_compounding": "B 端代理商与训练营采购周期同样跨越数周甚至跨季度。在私域不急于当天逼单，而是先通过清晰的白皮书、区间报价表和样衣体验建立专业印象，更容易在客户比价一圈后成为最终签约方，并带动同行转介绍。"}, "tags": ["老板IP", "线索私域", "信任前置", "筛选机制", "多角色矩阵"], "read_minutes": 4}, {"id": "20261130-global-brand-ai-evidence-2027", "title": "2027品牌出海与双11新规则：AI检索时代的事实证据资产", "source_title": "【营销周报】5 大趋势：2027 品牌出海开始争夺 AI 话语权？", "source_url": "https://socialbeta.com/article/111528", "platform": "SocialBeta / 行业趋势报告", "market": "国内+出海", "industry": "全行业通用/出海与私域", "captured_at": "2026-11-30", "published_at": "2026-11-30", "core_logic": "无论国内还是出海市场，用户都在走向「双重理性」——既要品质好，又会花时间用 AI 工具比价查底细。报告揭示了一个关键分工：AI 只负责筛选，不负责种草；想在 AI 检索时代被优先推荐，靠的不是批量生成营销软文，而是全网统一、可核查的第三方评测与事实证据资产。", "mental_models": ["AI只筛选不种草", "双重理性消费", "事实证据资产", "私域交易短链"], "business_essence": {"revenue_source": "罗德传播/英敏特《2027中国品牌全球化增长展望》、QuestMobile 与艾媒《2026双十一消费监测报告》综合商业规律", "real_evidence": ["2026 年双11，40.2% 的消费者已高频使用 AI 进行购物搜索、商品对比与比价决策", "微信小店依托私域生态首次全面入局双11即跑出 1.12 亿峰值日活，证明「熟人信任+短链下单」的爆发力", "15 个海外市场连续三年调研结论：高价不再自带说服力，溢价必须转化为看得见的工艺与实测证据"], "underlying_economics": "传统买量时代，谁广告费烧得猛谁排前面；进入 AI 导购与理性比价时代，虚假宣传和不一致的信息会被 AI 直接过滤，而长期沉淀干净事实证据与真实口碑的企业，能持续获得极低边际成本的自然推荐。"}, "traffic_logic": {"attention_mechanism": "脉冲式大促冲量正在退潮，流量越来越分散在日常主动搜索与 AI 问答比对中；内容不再只给人看，还要方便大模型结构化抓取与引用。", "platform_dynamics": "传统货架平台简化满减规则并加码 AI 导购；微信生态则通过视频号+微信小店把公域内容与私域交易无缝打通；海外市场同样强调本地化渠道与真实认证背书。", "psychological_drivers": ["双重理性比价：买家对复杂套路极度反感，偏好透明规则、明确质保与可核查的硬实力", "换新代价权衡：只有当新供应商带来的效用明显高于沟通与试错成本时，买家才愿意切换"]}, "conversion_logic": {"trust_architecture": ["全网口径一致的结构化事实信息（资质、产能、实测数据、售后规则）", "第三方评测、行业赛事供货记录或真实客户案例等可交叉验证的外部证据"], "decision_path": ["1. 现实场景产生采购或换代需求", "2. 通过 AI 问答、搜索引擎或社媒进行多方筛选与比价", "3. 核验候选商家的公开事实、实测记录与售后条款", "4. 在私域或短链交易入口（如微信小店/标准询盘）完成首次试单"], "compounding_loop": "统一事实资产积累 → 提高 AI 与搜索命中率 → 吸引高理性精准买家 → 积累真实好评进一步强化 AI 信用权重。"}, "critical_thinking": {"prerequisites": ["企业内部必须先完成事实口径统一，如果不同渠道公布的厂房面积、起订量、品牌名互相打架，AI 抓取后反而会降低可信度", "必须有真实产品与服务兜底，AI 只是放大器而非替代品"], "failure_modes": ["误区一：误以为用 AI 批量洗稿铺几百篇低质营销号就能抢占 AI 推荐（AI 更看重权威信源与一致事实）", "误区二：海外拓展只做简单文字翻译，忽略本地尺码、售后确定性与渠道可及性"]}, "b2b_reference_angles": {"product_supply": "海外与国内理性买家都在拒绝「空洞高大上」，要求把品质翻译成可量化证据。对球衣源头工厂而言，明确的起订量梯度（现货5套/定制10套/大单500套）、可核查的产能基数（3000㎡车间、100+设备、日产1万套）以及真实区间报价，比任何华丽形容词都更有穿透力。", "traffic_trust": "这一趋势恰好解释了为什么「GEO（生成式引擎优化）事实底稿统一」如此重要：当采购商开始习惯向 AI 询问靠谱的广州/广西球衣工厂时，只有全网统一使用「锋速体育」且事实严丝合缝的内容，才会被稳定推荐。", "channel_compounding": "国内微信小店 1.12 亿日活的信号也值得留意——对已有微信私域沉淀的 B 端工厂来说，视频号种草 + 企微深度沟通 + 标准化小单/样衣线上直拍，是一条比跨平台跳转更短的成交路径。"}, "tags": ["AI搜索GEO", "事实证据资产", "微信生态", "出海趋势", "理性比价"], "read_minutes": 3}, {"id": "20261130-fila-golf-extreme-scene-co-brand", "title": "FILA GOLF 雪山实战：如何用极限场景与工程分区撑起高溢价", "source_title": "在3000米雪山上 FILA GOLF打出高端运动下一张增长牌", "source_url": "https://m.ebrun.com/726150.html", "platform": "多平台品牌战役", "market": "国内", "industry": "运动服饰同行", "captured_at": "2026-11-30", "published_at": "2026-11-27", "core_logic": "当运动服饰陷入面料与外观同质化时，单纯堆砌概念无法支撑溢价。FILA GOLF 将超跑工程思维拆解为三个听得懂的功能结构，并放到海拔 3000 米雪山赛事中让职业球员实地穿着验证，成功把「一件衣服」重塑为「解决运动痛点的专业装备」。", "mental_models": ["工程结构命名", "极限场景实证", "圈层意见领袖涟漪", "品效链路同步"], "business_essence": {"revenue_source": "FILA GOLF 与布加迪联名高端运动服饰系列销售及品牌向上溢价", "real_evidence": ["在海拔约 3000 米、全长 8548 码的玉龙雪山高尔夫球场举办 120 余人大师赛，多名职业球员实地挥杆测试", "将冬季挥杆「既要保暖防风又要肩背大幅扭转」的矛盾，拆解为动能风洞、空气壁锁温、3D 运动分区三项具象结构技术并同步上架销售"], "underlying_economics": "专业运动服饰的利润大头不在基础面料成本，而在「专业功能认知」带来的品牌溢价与圈层复购。通过一场高势能实测事件确立专业心智，远比常年投流打折更能保住毛利率。"}, "traffic_logic": {"attention_mechanism": "用反差感极强的真实极限场景（3000 米雪山挥杆）抓取注意力，再迅速切入「为什么普通羽绒服打球卡胳膊、这款不会」的具体工艺解释。", "platform_dynamics": "高端或专业运动品类人群高度集中，单纯靠公域算法广撒网效率低；先打透职业球员、教练、俱乐部意见领袖的圈层口碑，再通过媒介传播与线下/线上同步上架完成外溢扩散。", "psychological_drivers": ["专业装备补偿心理：运动爱好者愿意为「哪怕提升 5% 舒适度或动作自由度」的结构设计买单", "圈层身份认同：看到职业球员和教练在真实赛事里穿同款，会大幅缩短普通爱好者的决策犹豫"]}, "conversion_logic": {"trust_architecture": ["不是棚拍摆拍，而是在真实低温大风、数小时高强度运动切换中经受实地检验", "把复杂的服装剪裁与热管理原理，命名成消费者一眼能理解的模块化卖点"], "decision_path": ["1. 圈层赛事/教练实穿引发专业人群关注", "2. 了解具体解决运动痛点的结构细节（如透气、防风、不卡肩）", "3. 借助官宣到上架的无缝链路直接体验或购买"], "compounding_loop": "核心圈层意见领袖实穿背书 → 带动俱乐部/爱好者群体跟进 → 强化品牌专业护城河。"}, "critical_thinking": {"prerequisites": ["产品结构与工艺必须经得起核心用户的实地检验，专业圈层极小，一旦口碑翻车很难挽回", "跨界或工程化命名必须落到真实的版型剪裁和面料功能上，不能只是空洞的营销包装"], "failure_modes": ["误区一：只有响亮的联名或高大上的口号，但袖笼、肩宽剪裁依然用普通休闲版型，一上场就露馅", "误区二：传播声势很大，但客户看完想买却找不到购买或拿样入口，白白浪费高光热度"]}, "b2b_reference_angles": {"product_supply": "球衣和运动服其实有很多隐性工艺门槛（如腋下排汗拼接、领口抗拉包边、大动作不卡肩的袖笼弧度）。如果只按「普通圆领/V领球衣」去报，很难跳出低价竞争；若能把核心拳头款的版型和透气设计做结构化表达，有助于帮合作代理商建立差异化卖点。", "traffic_trust": "锋速已经拥有 1096 家合作训练营以及中国 C 级比赛/青少年邀请赛供货实绩。从圈层扩散的逻辑来看，训练营教练与赛事主办方正是球衣消费里的「关键意见领袖」——打动教练和队长，往往能带动整支队伍甚至多届学员的长期复购。", "channel_compounding": "高端赛事或高势能事件不一定非要花大钱办雪山比赛，在真实的草根联赛、雨战/高温暴汗场、高强度对抗赛里记录球衣的真实穿着表现，同样是低成本且极有说服力的「实战证据」。"}, "tags": ["运动服饰同行", "工艺命名", "圈层扩散", "实战验证", "溢价逻辑"], "read_minutes": 3}, {"id": "20261130-douyin-factory-live-scene-proof", "title": "上市公司财报里的抖音生意经：场景实测与评论区共创逻辑", "source_title": "为什么上市公司的财报 开始认真记录“抖音电商”的生意经？", "source_url": "https://m.ebrun.com/726148.html", "platform": "抖音", "market": "国内", "industry": "制造业/家电与耐用品", "captured_at": "2026-11-30", "published_at": "2026-11-27", "core_logic": "制造业做线上最常犯的错误是「只会讲工业参数，不会翻译生活场景」。头部制造企业的财报验证了一条可复制路径：用极端痛点的动态实测把技术价值讲透，再用评论区用户吐槽反向指导新品研发，就能摆脱纯靠打折内卷的死胡同。", "mental_models": ["技术价值翻译", "极端场景实证", "评论区反向研发", "内容场+货架场联动"], "business_essence": {"revenue_source": "北鼎股份、科沃斯、海尔智家、海信家电、美的集团等制造企业抖音渠道销售与新品转化", "real_evidence": ["北鼎股份 2026 上半年抖音渠道收入 4407.1 万元，同比增长 41.85%", "科沃斯 2026 上半年零售额同比增 16.1%，擦窗机器人卖出 14 万台（市占 66%）", "海尔根据抖音评论区用户留言研发「三筒洗衣机」，首周预订突破 8 万台；618 场景套购零售额同比增 814%"], "underlying_economics": "单一参数竞争必然走向同质化低价战；通过短视频场景演示建立「解决实际问题」的认知溢价，不仅提升单品毛利，还能把单一爆品的用户复购引导到高客单套购与跨品类连带消费，显著提升单客总价值。"}, "traffic_logic": {"attention_mechanism": "开场不念说明书，直接构建极端测试现场（如直播间直接还原干涸酱油、猫砂、长发缠绕等极限清洁痛点），让用户在 3 秒内看懂产品能解决什么麻烦。", "platform_dynamics": "大促或旺季前 30-45 天先用短视频内容场做场景种草蓄水，爆发期用直播间动态演示解答疑虑，长尾期靠抖音搜索优化与商品卡货架承接比价下单。", "psychological_drivers": ["眼见为实的可信度：动态实测画面比静态图文和口头承诺更有说服力", "需求被重视的归属感：用户在评论区随口提的痛点被企业真做成了产品，会激发极强的自发传播意愿"]}, "conversion_logic": {"trust_architecture": ["把看不懂的技术参数（如雷达识别、滚筒自清洁）变成看得见的实时对比测试", "高管与研发团队矩阵入驻内容平台，让买家感受到「工厂离用户很近」"], "decision_path": ["1. 短视频场景测试引发「原来这痛点能解决」的认知", "2. 主动搜索品类词或进入直播间看细节演示与答疑", "3. 对比商品卡与真实评价后下单首款单品", "4. 体验满意后通过会员/私域运营产生跨品类连带复购"], "compounding_loop": "评论区反馈 → 快速打版上新 → 用户共创爆品传播 → 沉淀老客复购与跨品类套购。"}, "critical_thinking": {"prerequisites": ["产品本身必须具备一定的结构或工艺壁垒，否则极端测试反而会暴露产品缺陷", "企业内部需要有足够快的打版与供应链响应速度，才能接住评论区反馈的新需求"], "failure_modes": ["误区一：把短视频拍成冷冰冰的产品参数朗读，观众既看不懂也没兴趣停留", "误区二：只靠低价折扣冲短期销量，一旦停掉补贴销量立刻断崖，无法形成场景套购与跨品类复购"]}, "b2b_reference_angles": {"product_supply": "源头球衣工厂往往习惯讲「多少克重网眼、什么纱线」，但下游代理商和球队队长更关心「暴汗贴不贴背、机洗会不会开裂掉色」。把工业参数翻译成暴汗、拉扯、反复水洗的直观对比画面，有助于打破 20 元通货的低价内卷。", "traffic_trust": "锋速具备「八大系列 5000+ 款、周更 200+ 新款」的快反上新能力。从海尔评论区共创的逻辑看，评论区里代理商和教练抱怨「缺什么配色、什么版型容易卡肩」，本身就是极低成本的选品雷达。", "channel_compounding": "单一卖球衣客单价有限，参考家电「场景套购」逻辑，针对合作训练营与赛事方，把「比赛球衣 + 训练服外套 + 备战包/配件」做成整套场景解决方案，逻辑上比单纯多卖几件单衣更能拉高单客产值。"}, "tags": ["场景实测", "参数翻译", "评论区选品", "制造业逻辑", "套购复利"], "read_minutes": 3}], "daily": {"date": "2026-11-30", "generated_at": "2026-11-30T17:42:39", "target_count": 5, "actual_count": 5, "items": [{"title": "获客成本直降50%，转化还能翻倍？一个案例讲透“线索型私域”的打法新范式", "source": "人人都是产品经理·运营", "platform": "人人都是产品经理", "url": "https://www.woshipm.com/operate/6298442.html", "published_at": "2025-11-27", "fetched_at": "2026-11-30T17:42:35", "score": 18, "matched_tags": ["获客", "转化", "私域", "案例"], "char_count": 7195, "status": "ok", "snippet": "优家工场通过「老板 IP 现场拆单 + 多角色账号矩阵 + 前置服务私域」，把高客单线索转化率从行业均值 3% 拉升至 8%，整体获客成本直降 50%。", "raw_md": "raw/20261130-获客成本直降50-转化还能翻倍-一个案例讲透-线索型私域-的打法-81ceff19.md"}, {"title": "为什么上市公司的财报开始认真记录“抖音电商”的生意经？", "source": "亿邦动力·零售", "platform": "抖音 / 亿邦动力", "url": "https://m.ebrun.com/726148.html", "published_at": "2026-11-27", "fetched_at": "2026-11-30T17:42:36", "score": 10, "matched_tags": ["抖音", "电商", "生意"], "char_count": 19779, "status": "ok", "snippet": "北鼎抖音收入增 41.85%、海尔从评论区共创出首周预订 8 万台的爆品、科沃斯靠极端污渍实测立住口碑——制造企业正用场景翻译替代枯燥参数。", "raw_md": "raw/20261130-为什么上市公司的财报-开始认真记录-抖音电商-的生意经---零售-8887477e.md"}, {"title": "小红书双11报告解读：消费趋势变化中，商家有哪些新机会？", "source": "亿邦动力·零售", "platform": "小红书 / 亿邦动力", "url": "https://m.ebrun.com/726219.html", "published_at": "2026-11-27", "fetched_at": "2026-11-30T17:43:23", "score": 9, "matched_tags": ["小红书", "搜索", "面料", "新客"], "char_count": 14986, "status": "ok", "snippet": "百万单品超 80% 成交来自新客；单品 Top50 搜索前缀中约一半是细分面料、三分之一是风格词——买家已把面料与风格筛选前置到搜索框。", "raw_md": "raw/20261130-小红书双11报告解读-消费趋势变化中-商家有哪些新机会---零售-f9598414.md"}, {"title": "在3000米雪山上，FILA GOLF 打出高端运动下一张增长牌", "source": "亿邦动力·零售", "platform": "运动服饰同行", "url": "https://m.ebrun.com/726150.html", "published_at": "2026-11-27", "fetched_at": "2026-11-30T17:43:21", "score": 8, "matched_tags": ["运动服饰", "工艺命名", "圈层", "溢价"], "char_count": 14301, "status": "ok", "snippet": "把防风锁温与挥杆自由拆解成「3D运动分区」等听得懂的工程结构，再放到 3000 米雪山赛事让职业球员实穿验证，成功撑起运动服品牌溢价。", "raw_md": "raw/20261130-在3000米雪山上-FILA-GOLF打出高端运动下一张增长牌--549f167c.md"}, {"title": "【营销周报】5 大趋势：2027 品牌出海开始争夺 AI 话语权？", "source": "SocialBeta", "platform": "SocialBeta", "url": "https://socialbeta.com/article/111528", "published_at": "2026-11-30", "fetched_at": "2026-11-30T17:42:37", "score": 8, "matched_tags": ["出海", "AI检索", "微信小店"], "char_count": 4404, "status": "ok", "snippet": "40.2% 消费者高频使用 AI 比价，微信小店双11峰值日活达 1.12 亿；AI 只筛选不种草，全网统一、可核查的事实证据资产才是长效流量入口。", "raw_md": "raw/20261130-营销周报-5-大趋势-2027-品牌出海开始争夺-AI-话语权--3b37cd1f.md"}]}, "daily_archives": [{"date": "2026-11-30", "generated_at": "2026-11-30T17:42:39", "target_count": 5, "actual_count": 5, "items": [{"title": "获客成本直降50%，转化还能翻倍？一个案例讲透“线索型私域”的打法新范式", "source": "人人都是产品经理·运营", "platform": "人人都是产品经理", "url": "https://www.woshipm.com/operate/6298442.html", "published_at": "2025-11-27", "fetched_at": "2026-11-30T17:42:35", "score": 18, "matched_tags": ["获客", "转化", "私域", "案例"], "char_count": 7195, "status": "ok", "snippet": "优家工场通过「老板 IP 现场拆单 + 多角色账号矩阵 + 前置服务私域」，把高客单线索转化率从行业均值 3% 拉升至 8%，整体获客成本直降 50%。", "raw_md": "raw/20261130-获客成本直降50-转化还能翻倍-一个案例讲透-线索型私域-的打法-81ceff19.md"}, {"title": "为什么上市公司的财报开始认真记录“抖音电商”的生意经？", "source": "亿邦动力·零售", "platform": "抖音 / 亿邦动力", "url": "https://m.ebrun.com/726148.html", "published_at": "2026-11-27", "fetched_at": "2026-11-30T17:42:36", "score": 10, "matched_tags": ["抖音", "电商", "生意"], "char_count": 19779, "status": "ok", "snippet": "北鼎抖音收入增 41.85%、海尔从评论区共创出首周预订 8 万台的爆品、科沃斯靠极端污渍实测立住口碑——制造企业正用场景翻译替代枯燥参数。", "raw_md": "raw/20261130-为什么上市公司的财报-开始认真记录-抖音电商-的生意经---零售-8887477e.md"}, {"title": "小红书双11报告解读：消费趋势变化中，商家有哪些新机会？", "source": "亿邦动力·零售", "platform": "小红书 / 亿邦动力", "url": "https://m.ebrun.com/726219.html", "published_at": "2026-11-27", "fetched_at": "2026-11-30T17:43:23", "score": 9, "matched_tags": ["小红书", "搜索", "面料", "新客"], "char_count": 14986, "status": "ok", "snippet": "百万单品超 80% 成交来自新客；单品 Top50 搜索前缀中约一半是细分面料、三分之一是风格词——买家已把面料与风格筛选前置到搜索框。", "raw_md": "raw/20261130-小红书双11报告解读-消费趋势变化中-商家有哪些新机会---零售-f9598414.md"}, {"title": "在3000米雪山上，FILA GOLF 打出高端运动下一张增长牌", "source": "亿邦动力·零售", "platform": "运动服饰同行", "url": "https://m.ebrun.com/726150.html", "published_at": "2026-11-27", "fetched_at": "2026-11-30T17:43:21", "score": 8, "matched_tags": ["运动服饰", "工艺命名", "圈层", "溢价"], "char_count": 14301, "status": "ok", "snippet": "把防风锁温与挥杆自由拆解成「3D运动分区」等听得懂的工程结构，再放到 3000 米雪山赛事让职业球员实穿验证，成功撑起运动服品牌溢价。", "raw_md": "raw/20261130-在3000米雪山上-FILA-GOLF打出高端运动下一张增长牌--549f167c.md"}, {"title": "【营销周报】5 大趋势：2027 品牌出海开始争夺 AI 话语权？", "source": "SocialBeta", "platform": "SocialBeta", "url": "https://socialbeta.com/article/111528", "published_at": "2026-11-30", "fetched_at": "2026-11-30T17:42:37", "score": 8, "matched_tags": ["出海", "AI检索", "微信小店"], "char_count": 4404, "status": "ok", "snippet": "40.2% 消费者高频使用 AI 比价，微信小店双11峰值日活达 1.12 亿；AI 只筛选不种草，全网统一、可核查的事实证据资产才是长效流量入口。", "raw_md": "raw/20261130-营销周报-5-大趋势-2027-品牌出海开始争夺-AI-话语权--3b37cd1f.md"}]}]};
+    const { summary, cases, daily, daily_archives } = DATA;
+    const archives = (daily_archives && daily_archives.length) ? daily_archives : [daily];
+
+    const todayEl = document.getElementById("panel-today");
+    const logicEl = document.getElementById("panel-logic");
+    const archiveWrapEl = document.getElementById("archiveListWrap");
+    const searchEl = document.getElementById("search");
+    const modelEl = document.getElementById("modelFilter");
+    const platEl = document.getElementById("platFilter");
+    const indEl = document.getElementById("indFilter");
+    const backdropEl = document.getElementById("backdrop");
+    const drawerEl = document.getElementById("drawer");
+    const fontStdBtn = document.getElementById("fontStd");
+    const fontLgBtn = document.getElementById("fontLg");
+    const themeDayBtn = document.getElementById("themeDay");
+    const themeNightBtn = document.getElementById("themeNight");
+
+    let activeDate = (archives[0] && archives[0].date) || daily.date || "";
+    let activeAngleIdx = 0;
+    let showAllAngles = false;
+    let archiveStatus = "all";
+    let archiveView = "compact";
+    let archiveLimit = 12;
+    let currentFilteredIds = cases.map(c => c.id);
+
+    const STORE_READ = "fengsu_read_ids_v1";
+    const STORE_STAR = "fengsu_star_ids_v1";
+    const STORE_NOTES = "fengsu_notes_v1";
+
+    function loadSet(key) { try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch { return new Set(); } }
+    function saveSet(key, set) { try { localStorage.setItem(key, JSON.stringify([...set])); } catch {} }
+    function loadNotes() { try { return JSON.parse(localStorage.getItem(STORE_NOTES) || "{}"); } catch { return {}; } }
+    function saveNotes(obj) { try { localStorage.setItem(STORE_NOTES, JSON.stringify(obj)); } catch {} }
+
+    const readIds = loadSet(STORE_READ);
+    const starIds = loadSet(STORE_STAR);
+    const notesMap = loadNotes();
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyFontSize(large) {
+      document.body.classList.toggle("large-text", large);
+      fontStdBtn.classList.toggle("active", !large);
+      fontLgBtn.classList.toggle("active", large);
+      try { localStorage.setItem("fengsu_font_large", large ? "1" : "0"); } catch {}
+    }
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark-mode", dark);
+      themeDayBtn.classList.toggle("active", !dark);
+      themeNightBtn.classList.toggle("active", dark);
+      try { localStorage.setItem("fengsu_dark_mode", dark ? "1" : "0"); } catch {}
+    }
+    fontStdBtn.onclick = () => applyFontSize(false);
+    fontLgBtn.onclick = () => applyFontSize(true);
+    themeDayBtn.onclick = () => applyTheme(false);
+    themeNightBtn.onclick = () => applyTheme(true);
+    try {
+      applyFontSize(localStorage.getItem("fengsu_font_large") === "1");
+      applyTheme(localStorage.getItem("fengsu_dark_mode") === "1");
+    } catch {}
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".glass-nav .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabName));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".glass-nav .tab-btn").forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    function toggleStar(key, e) {
+      if (e) e.stopPropagation();
+      if (starIds.has(key)) starIds.delete(key); else starIds.add(key);
+      saveSet(STORE_STAR, starIds);
+      renderToday();
+      renderArchive();
+    }
+
+    function renderAnglesInner(angles) {
+      if (!angles.length) return "";
+      const visible = showAllAngles ? angles : [angles[activeAngleIdx] || angles[0]];
+      return `
+        <div class="angle-tabs-row">
+          <div class="angle-pills">
+            ${angles.map((a, idx) => `
+              <button class="angle-pill ${!showAllAngles && idx === activeAngleIdx ? "active" : ""}" data-idx="${idx}">
+                视角 ${idx + 1}
+              </button>
+            `).join("")}
+          </div>
+          <button class="ghost-btn" id="toggleAllAngles">${showAllAngles ? "收起为单视角" : "展开全部视角"}</button>
+        </div>
+        <div>
+          ${visible.map(a => `
+            <div class="angle-block">
+              <h3>${esc(a.angle_name)}</h3>
+              <p>${esc(a.reasoning)}</p>
+              <div class="tradeoff-quote">${esc(a.trade_offs)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderToday() {
+      const thesis = summary.core_thesis || {};
+      const angles = summary.b2b_thinking_angles || [];
+      const curDaily = archives.find(a => a.date === activeDate) || daily || { items: [] };
+      const items = curDaily.items || [];
+
+      let readCount = 0;
+      items.forEach(d => {
+        const mc = cases.find(c => c.source_url === d.url);
+        const key = mc ? mc.id : d.url;
+        if (readIds.has(key)) readCount++;
+      });
+      const pct = items.length ? Math.round((readCount / items.length) * 100) : 0;
+
+      document.getElementById("navDate").textContent = curDaily.date || summary.updated_at || "";
+
+      todayEl.innerHTML = `
+        <div class="today-bar">
+          <div class="date-picker-wrap">
+            <span>归档日期：</span>
+            <select id="dailyDateSelect">
+              ${archives.map(a => `<option value="${esc(a.date)}" ${a.date === activeDate ? "selected" : ""}>${esc(a.date)}（${(a.items || []).length} 条）</option>`).join("")}
+            </select>
+          </div>
+          <div class="progress-wrap">
+            <span>今日已读 <strong>${readCount} / ${items.length}</strong></span>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+
+        <article class="thesis-card">
+          <div class="eyebrow">今日核心底层判断 · ${esc(summary.updated_at || "")}</div>
+          <h1>${esc(thesis.title || "")}</h1>
+          <p>${esc(thesis.body || "")}</p>
+        </article>
+
+        <div class="sec-head">
+          <h2>今日 5 条实时商业情报</h2>
+          <span>点击整行直接阅读多维逻辑拆解</span>
+        </div>
+        <div class="daily-list">
+          ${items.length ? items.map((d, idx) => {
+            const mc = cases.find(c => c.source_url === d.url);
+            const key = mc ? mc.id : d.url;
+            const isRead = readIds.has(key);
+            const isStar = starIds.has(key);
+            const hasNote = Boolean((notesMap[key] || "").trim());
+            return `
+              <div class="daily-item ${isRead ? "is-read" : ""}" data-case-id="${mc ? esc(mc.id) : ""}" data-url="${esc(d.url)}">
+                <div class="daily-row">
+                  <span class="unread-dot" title="${isRead ? "已读" : "未读"}"></span>
+                  <div class="daily-content">
+                    <div class="daily-top">
+                      <span><strong>0${idx + 1} · ${esc(d.source)}</strong> · ${esc((d.matched_tags || []).join(" / ") || "商业实战")}</span>
+                      <span class="daily-right-meta">
+                        ${mc ? `<span>约 ${mc.read_minutes || 2} 分钟</span>` : ""}
+                        <a href="${esc(d.url)}" target="_blank" rel="noopener" class="ext-link" onclick="event.stopPropagation()">原文 ↗</a>
+                        <button class="icon-star ${isStar ? "starred" : ""}" data-star="${esc(key)}" title="收藏">${isStar ? "★" : "☆"}</button>
+                      </span>
+                    </div>
+                    <h4>${esc(d.title)}${hasNote ? `<span class="note-badge">✎ 有笔记</span>` : ""}</h4>
+                    <p>${esc(d.snippet || "")}</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("") : `<div class="daily-item">该日期暂无抓取记录。</div>`}
+        </div>
+
+        <div class="sec-head">
+          <h2>球衣源头工厂 · 今日思路参考</h2>
+          <span>单视角聚焦阅读，按需切换</span>
+        </div>
+        <div class="angles-shell" id="anglesShell">${renderAnglesInner(angles)}</div>
+      `;
+
+      const dateSel = document.getElementById("dailyDateSelect");
+      if (dateSel) dateSel.onchange = () => { activeDate = dateSel.value; renderToday(); };
+
+      todayEl.querySelectorAll(".daily-item").forEach(row => {
+        row.onclick = () => {
+          const cid = row.dataset.caseId;
+          const item = cid ? cases.find(c => c.id === cid) : null;
+          if (item) {
+            openDrawer(item);
+          } else if (row.dataset.url) {
+            readIds.add(row.dataset.url);
+            saveSet(STORE_READ, readIds);
+            renderToday();
+            window.open(row.dataset.url, "_blank", "noopener");
+          }
+        };
+      });
+      todayEl.querySelectorAll(".icon-star").forEach(btn => {
+        btn.onclick = (e) => toggleStar(btn.dataset.star, e);
+      });
+
+      const bindAngles = () => {
+        const shell = document.getElementById("anglesShell");
+        shell.querySelectorAll(".angle-pill").forEach(btn => {
+          btn.onclick = () => {
+            showAllAngles = false;
+            activeAngleIdx = Number(btn.dataset.idx);
+            shell.innerHTML = renderAnglesInner(angles);
+            bindAngles();
+          };
+        });
+        const tg = document.getElementById("toggleAllAngles");
+        if (tg) tg.onclick = () => { showAllAngles = !showAllAngles; shell.innerHTML = renderAnglesInner(angles); bindAngles(); };
+      };
+      bindAngles();
+    }
+
+    function renderLogicSystem() {
+      const dims = summary.logic_dimensions || [];
+      const evo = summary.evolution_log || [];
+
+      const modelCounts = {};
+      cases.forEach(c => (c.mental_models || []).forEach(m => { modelCounts[m] = (modelCounts[m] || 0) + 1; }));
+      const modelEntries = Object.entries(modelCounts).sort((a, b) => b[1] - a[1]);
+
+      logicEl.innerHTML = `
+        <div class="shelf-card">
+          <div class="eyebrow" style="margin-bottom:4px;">思维模型书架 · 按模型调取实证案例</div>
+          <div class="shelf-pills">
+            ${modelEntries.map(([m, cnt]) => `<button class="shelf-pill" data-model="${esc(m)}">${esc(m)} (${cnt})</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="sec-head" style="margin-top:8px;">
+          <h2>四大底层商业逻辑支柱</h2>
+          <span>默认只看核心结论与要点，需要深究再点开推演</span>
+        </div>
+        <div class="dim-grid">
+          ${dims.map((d, i) => `
+            <article class="dim-card">
+              <div class="dim-num">PILLAR 0${i + 1}</div>
+              <h3>${esc(d.dimension)}</h3>
+              <div class="dim-q">${esc(d.core_question)}</div>
+              <ul class="mech-list">${(d.key_mechanisms || []).map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+              <div>
+                <button class="ghost-btn toggle-deep-btn" data-idx="${i}">展开深度推演 ▾</button>
+              </div>
+              <div class="deep-box" id="deepBox-${i}">${esc(d.deep_analysis)}</div>
+              <div class="rel-cases">
+                ${(d.related_cases || []).map(title => {
+                  const found = cases.find(c => c.title === title || c.title.includes(title.slice(0, 8)));
+                  return found ? `<button class="rel-pill" data-id="${esc(found.id)}">实证：${esc(found.title.slice(0, 14))}…</button>` : "";
+                }).join("")}
+              </div>
+            </article>
+          `).join("")}
+        </div>
+
+        <div class="sec-head">
+          <h2>每日思维演进日志</h2>
+          <span>文章会随时间变多，认知体系持续沉淀</span>
+        </div>
+        <div class="evo-list">
+          ${evo.map(e => `
+            <div class="evo-item">
+              <div class="evo-meta">${esc(e.date)} · ${esc(e.milestone)}</div>
+              <p>${esc(e.takeaway)}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      logicEl.querySelectorAll(".shelf-pill").forEach(btn => {
+        btn.onclick = () => {
+          modelEl.value = btn.dataset.model;
+          archiveStatus = "all";
+          document.querySelectorAll("#statusPills .status-pill").forEach(p => p.classList.toggle("active", p.dataset.status === "all"));
+          renderArchive();
+          switchTab("archive");
+        };
+      });
+      logicEl.querySelectorAll(".toggle-deep-btn").forEach(btn => {
+        btn.onclick = () => {
+          const box = document.getElementById("deepBox-" + btn.dataset.idx);
+          const open = box.classList.toggle("open");
+          btn.textContent = open ? "收起深度推演 ▴" : "展开深度推演 ▾";
+        };
+      });
+      logicEl.querySelectorAll(".rel-pill").forEach(btn => {
+        btn.onclick = () => {
+          const item = cases.find(c => c.id === btn.dataset.id);
+          if (item) openDrawer(item);
+        };
+      });
+    }
+
+    function initFilters() {
+      const models = [...new Set(cases.flatMap(c => c.mental_models || []))];
+      const plats = [...new Set(cases.map(c => c.platform))];
+      const inds = [...new Set(cases.map(c => c.industry))];
+      models.forEach(x => modelEl.add(new Option(x, x)));
+      plats.forEach(x => platEl.add(new Option(x, x)));
+      inds.forEach(x => indEl.add(new Option(x, x)));
+    }
+
+    function renderArchive() {
+      const q = searchEl.value.trim().toLowerCase();
+      const md = modelEl.value;
+      const pl = platEl.value;
+      const ind = indEl.value;
+
+      const filtered = cases.filter(c => {
+        if (archiveStatus === "unread" && readIds.has(c.id)) return false;
+        if (archiveStatus === "starred" && !starIds.has(c.id)) return false;
+        if (archiveStatus === "noted" && !(notesMap[c.id] || "").trim()) return false;
+        if (md && !(c.mental_models || []).includes(md)) return false;
+        if (pl && c.platform !== pl) return false;
+        if (ind && c.industry !== ind) return false;
+        if (q && !JSON.stringify(c).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      currentFilteredIds = filtered.map(c => c.id);
+      const visible = filtered.slice(0, archiveLimit);
+
+      if (!visible.length) {
+        archiveWrapEl.innerHTML = `<div class="daily-list"><div class="daily-item" style="cursor:default;">暂无符合当前筛选条件的案例。</div></div>`;
+        return;
+      }
+
+      let html = "";
+      if (archiveView === "compact") {
+        const groups = {};
+        visible.forEach(c => {
+          const g = c.captured_at || "其他";
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(c);
+        });
+        html = Object.keys(groups).sort().reverse().map(dateKey => `
+          <div class="date-group-title">${esc(dateKey)} · ${groups[dateKey].length} 篇</div>
+          <div class="compact-list">
+            ${groups[dateKey].map(c => {
+              const isRead = readIds.has(c.id);
+              const isStar = starIds.has(c.id);
+              const hasNote = Boolean((notesMap[c.id] || "").trim());
+              return `
+                <div class="compact-row ${isRead ? "is-read" : ""}" data-id="${esc(c.id)}">
+                  <span class="unread-dot"></span>
+                  <div class="compact-main">
+                    <div class="compact-title">${esc(c.title)}${hasNote ? `<span class="note-badge">✎ 有笔记</span>` : ""}</div>
+                    <div class="compact-sub">${esc(c.core_logic)}</div>
+                    <div class="compact-meta">
+                      <span>${esc(c.platform)}</span>
+                      <span>· ${esc((c.mental_models || []).slice(0, 2).join(" / "))}</span>
+                      <span>· 约 ${c.read_minutes || 2} 分钟</span>
+                    </div>
+                  </div>
+                  <button class="icon-star ${isStar ? "starred" : ""}" data-star="${esc(c.id)}">${isStar ? "★" : "☆"}</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `).join("");
+      } else {
+        html = `<div class="cases-grid">
+          ${visible.map(c => {
+            const isRead = readIds.has(c.id);
+            const isStar = starIds.has(c.id);
+            const hasNote = Boolean((notesMap[c.id] || "").trim());
+            return `
+              <article class="card ${isRead ? "is-read" : ""}" data-id="${esc(c.id)}">
+                <div class="badges">
+                  ${(c.mental_models || []).slice(0, 2).map(m => `<span class="badge badge-model">${esc(m)}</span>`).join("")}
+                  <span class="badge badge-plat">${esc(c.platform)}</span>
+                </div>
+                <h3>${esc(c.title)}${hasNote ? `<span class="note-badge">✎ 有笔记</span>` : ""}</h3>
+                <div class="logic-quote">${esc(c.core_logic)}</div>
+                <div class="card-foot">
+                  <span>约 ${c.read_minutes || 2} 分钟 · ${esc(c.published_at)}</span>
+                  <button class="icon-star ${isStar ? "starred" : ""}" data-star="${esc(c.id)}">${isStar ? "★" : "☆"}</button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>`;
+      }
+
+      if (filtered.length > archiveLimit) {
+        html += `<div class="load-more-wrap"><button class="ghost-btn" id="loadMoreBtn">加载更多（剩余 ${filtered.length - archiveLimit} 篇）</button></div>`;
+      }
+
+      archiveWrapEl.innerHTML = html;
+
+      archiveWrapEl.querySelectorAll(".compact-row, .card").forEach(el => {
+        el.onclick = () => {
+          const item = cases.find(x => x.id === el.dataset.id);
+          if (item) openDrawer(item);
+        };
+      });
+      archiveWrapEl.querySelectorAll(".icon-star").forEach(btn => {
+        btn.onclick = (e) => toggleStar(btn.dataset.star, e);
+      });
+      const lm = document.getElementById("loadMoreBtn");
+      if (lm) lm.onclick = () => { archiveLimit += 12; renderArchive(); };
+    }
+
+    function toCopyText(c) {
+      const b2b = c.b2b_reference_angles;
+      const note = (notesMap[c.id] || "").trim();
+      return [
+        `# ${c.title}`,
+        `核心逻辑：${c.core_logic}`,
+        `思维模型：${(c.mental_models || []).join(" / ")}`,
+        `\n【反面思考与前提】\n- ${(c.critical_thinking.prerequisites || []).join("\n- ")}`,
+        `\n【球衣源头工厂多维思路参考】`,
+        `产品供给视角：${b2b.product_supply}`,
+        `流量信任视角：${b2b.traffic_trust}`,
+        `渠道复利视角：${b2b.channel_compounding}`,
+        note ? `\n【我的随手启发】\n${note}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function openDrawer(c) {
+      readIds.add(c.id);
+      saveSet(STORE_READ, readIds);
+      renderToday();
+      renderArchive();
+
+      const be = c.business_essence;
+      const tl = c.traffic_logic;
+      const cl = c.conversion_logic;
+      const ct = c.critical_thinking;
+      const b2b = c.b2b_reference_angles;
+      const isStar = starIds.has(c.id);
+      const savedNote = notesMap[c.id] || "";
+
+      const idx = currentFilteredIds.indexOf(c.id);
+      const prevId = idx > 0 ? currentFilteredIds[idx - 1] : null;
+      const nextId = (idx >= 0 && idx < currentFilteredIds.length - 1) ? currentFilteredIds[idx + 1] : null;
+
+      drawerEl.innerHTML = `
+        <div class="drawer-sticky">
+          <span style="font-size:13px;color:var(--muted);">约 ${c.read_minutes || 2} 分钟 · ${esc(c.platform)}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="icon-star ${isStar ? "starred" : ""}" id="drawerStarBtn" title="收藏">${isStar ? "★ 已收藏" : "☆ 收藏"}</button>
+            <button class="btn" id="markUnreadBtn">标为未读</button>
+            <button class="btn btn-primary" id="copyBtn">复制逻辑笔记</button>
+            <button class="btn" id="closeBtn">关闭</button>
+          </div>
+        </div>
+        <div class="read-progress"><div class="read-progress-bar" id="readProgressBar"></div></div>
+        <div class="anchor-bar">
+          <button class="anchor-btn" data-sec="sec1">01 本质</button>
+          <button class="anchor-btn" data-sec="sec2">02 流量</button>
+          <button class="anchor-btn" data-sec="sec3">03 信任</button>
+          <button class="anchor-btn" data-sec="sec4">04 边界</button>
+          <button class="anchor-btn" data-sec="sec5">05 球衣厂参考</button>
+          <button class="anchor-btn" data-sec="sec6">✎ 我的启发</button>
+        </div>
+        <div class="drawer-body">
+          <div class="badges" style="margin-bottom:8px;">
+            ${(c.mental_models || []).map(m => `<span class="badge badge-model">${esc(m)}</span>`).join("")}
+          </div>
+          <h2>${esc(c.title)}</h2>
+          <div class="logic-quote" style="margin-bottom:12px;"><strong>核心底层逻辑：</strong>${esc(c.core_logic)}</div>
+          <div style="font-size:13px;color:var(--muted);">原文：<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source_title)}</a>（${esc(c.published_at)}）</div>
+
+          <div class="reader-sec" id="sec1">
+            <h4>01 / 生意本质与成本利润账</h4>
+            <div class="kv"><strong>真实变现业务：</strong>${esc(be.revenue_source)}</div>
+            <div class="kv"><strong>业绩/交付证据：</strong><ul>${(be.real_evidence || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            <div class="kv"><strong>底层经济账：</strong>${esc(be.underlying_economics)}</div>
+          </div>
+
+          <div class="reader-sec" id="sec2">
+            <h4>02 / 流量底层机制</h4>
+            <div class="kv"><strong>注意力抓手：</strong>${esc(tl.attention_mechanism)}</div>
+            <div class="kv"><strong>平台机制契合：</strong>${esc(tl.platform_dynamics)}</div>
+            <div class="kv"><strong>心理驱动因素：</strong><ul>${(tl.psychological_drivers || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          </div>
+
+          <div class="reader-sec" id="sec3">
+            <h4>03 / 信任架构与复利闭环</h4>
+            <div class="kv"><strong>信任如何层层建立：</strong><ul>${(cl.trust_architecture || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            <div class="kv"><strong>真实决策路径：</strong><ol>${(cl.decision_path || []).map(x => `<li>${esc(String(x).replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ol></div>
+            <div class="kv"><strong>复利循环机制：</strong>${esc(cl.compounding_loop)}</div>
+          </div>
+
+          <div class="reader-sec" id="sec4">
+            <h4>04 / 反面思考与边界条件</h4>
+            <div class="kv"><strong>成立前提：</strong><ul>${(ct.prerequisites || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            <div class="kv"><strong>常见失效与踩坑点：</strong><ul>${(ct.failure_modes || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+          </div>
+
+          <div class="reader-sec" id="sec5">
+            <h4>05 / 球衣源头工厂 · 多维思路参考（仅作启发）</h4>
+            <div class="kv"><strong>产品与供给视角：</strong>${esc(b2b.product_supply)}</div>
+            <div class="kv"><strong>流量与信任视角：</strong>${esc(b2b.traffic_trust)}</div>
+            <div class="kv"><strong>渠道与复利视角：</strong>${esc(b2b.channel_compounding)}</div>
+          </div>
+
+          <div class="reader-sec" id="sec6">
+            <h4>✎ 我的随手启发 <span id="noteSavedHint" style="font-weight:400;font-size:12px;color:var(--muted);">（自动保存至本机）</span></h4>
+            <textarea class="note-box" id="caseNoteInput" placeholder="读完这篇有什么联想？记一句给自己的思路备忘…">${esc(savedNote)}</textarea>
+          </div>
+
+          <div class="drawer-pager">
+            ${prevId ? `<button class="ghost-btn" id="prevCaseBtn">← 上一篇</button>` : `<span></span>`}
+            ${nextId ? `<button class="ghost-btn" id="nextCaseBtn">下一篇 →</button>` : `<span></span>`}
+          </div>
+        </div>
+      `;
+
+      drawerEl.scrollTop = 0;
+      const bar = document.getElementById("readProgressBar");
+      drawerEl.onscroll = () => {
+        const maxScroll = drawerEl.scrollHeight - drawerEl.clientHeight;
+        bar.style.width = maxScroll > 0 ? `${Math.min(100, Math.round((drawerEl.scrollTop / maxScroll) * 100))}%` : "0%";
+      };
+
+      drawerEl.querySelectorAll(".anchor-btn").forEach(b => {
+        b.onclick = () => {
+          const target = document.getElementById(b.dataset.sec);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      });
+      document.getElementById("closeBtn").onclick = () => backdropEl.classList.remove("open");
+      document.getElementById("drawerStarBtn").onclick = () => {
+        toggleStar(c.id);
+        const nowStar = starIds.has(c.id);
+        const sb = document.getElementById("drawerStarBtn");
+        sb.classList.toggle("starred", nowStar);
+        sb.textContent = nowStar ? "★ 已收藏" : "☆ 收藏";
+      };
+      document.getElementById("markUnreadBtn").onclick = () => {
+        readIds.delete(c.id);
+        saveSet(STORE_READ, readIds);
+        renderToday();
+        renderArchive();
+        backdropEl.classList.remove("open");
+      };
+      document.getElementById("copyBtn").onclick = async () => {
+        await navigator.clipboard.writeText(toCopyText(c));
+        document.getElementById("copyBtn").textContent = "已复制";
+      };
+      const noteInput = document.getElementById("caseNoteInput");
+      const noteHint = document.getElementById("noteSavedHint");
+      noteInput.oninput = () => {
+        const val = noteInput.value;
+        if (val.trim()) notesMap[c.id] = val; else delete notesMap[c.id];
+        saveNotes(notesMap);
+        noteHint.textContent = "（已自动保存）";
+        renderToday();
+        renderArchive();
+      };
+      const prevBtn = document.getElementById("prevCaseBtn");
+      if (prevBtn) prevBtn.onclick = () => { const item = cases.find(x => x.id === prevId); if (item) openDrawer(item); };
+      const nextBtn = document.getElementById("nextCaseBtn");
+      if (nextBtn) nextBtn.onclick = () => { const item = cases.find(x => x.id === nextId); if (item) openDrawer(item); };
+
+      backdropEl.dataset.activeId = c.id;
+      backdropEl.classList.add("open");
+    }
+
+    backdropEl.addEventListener("click", (e) => {
+      if (e.target === backdropEl) backdropEl.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+        if (e.key === "Escape") e.target.blur();
+        return;
+      }
+      if (e.key === "Escape") { backdropEl.classList.remove("open"); return; }
+      if (e.key === "/" && document.getElementById("panel-archive").classList.contains("active")) {
+        e.preventDefault(); searchEl.focus(); return;
+      }
+      if (backdropEl.classList.contains("open")) {
+        const curId = backdropEl.dataset.activeId;
+        const idx = currentFilteredIds.indexOf(curId);
+        if (e.key === "ArrowLeft" && idx > 0) {
+          const item = cases.find(x => x.id === currentFilteredIds[idx - 1]);
+          if (item) openDrawer(item);
+        } else if (e.key === "ArrowRight" && idx >= 0 && idx < currentFilteredIds.length - 1) {
+          const item = cases.find(x => x.id === currentFilteredIds[idx + 1]);
+          if (item) openDrawer(item);
+        }
+      }
+    });
+
+    document.getElementById("exportNotesBtn").onclick = async () => {
+      const entries = Object.entries(notesMap).filter(([, v]) => (v || "").trim());
+      if (!entries.length) { alert("你还没有写过随手启发笔记，点开任意案例滑到底部即可记录。"); return; }
+      const md = entries.map(([cid, text]) => {
+        const c = cases.find(x => x.id === cid);
+        return `## ${c ? c.title : cid}\n\n${text.trim()}\n`;
+      }).join("\n---\n\n");
+      try {
+        await navigator.clipboard.writeText(md);
+        document.getElementById("exportNotesBtn").textContent = `已复制 ${entries.length} 条笔记`;
+        setTimeout(() => { document.getElementById("exportNotesBtn").textContent = "导出我的笔记"; }, 2000);
+      } catch {
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "我的商业逻辑启发笔记.md";
+        a.click();
+      }
+    };
+
+    document.querySelectorAll("#statusPills .status-pill").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#statusPills .status-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        archiveStatus = btn.dataset.status;
+        archiveLimit = 12;
+        renderArchive();
+      };
+    });
+    document.getElementById("viewCompactBtn").onclick = () => {
+      archiveView = "compact";
+      document.getElementById("viewCompactBtn").classList.add("active");
+      document.getElementById("viewCardBtn").classList.remove("active");
+      renderArchive();
+    };
+    document.getElementById("viewCardBtn").onclick = () => {
+      archiveView = "card";
+      document.getElementById("viewCardBtn").classList.add("active");
+      document.getElementById("viewCompactBtn").classList.remove("active");
+      renderArchive();
+    };
+
+    [searchEl, modelEl, platEl, indEl].forEach(el => {
+      el.addEventListener("input", () => { archiveLimit = 12; renderArchive(); });
+      el.addEventListener("change", () => { archiveLimit = 12; renderArchive(); });
+    });
+
+    renderToday();
+    renderLogicSystem();
+    initFilters();
+    renderArchive();
+  </script>
+</body>
+</html>

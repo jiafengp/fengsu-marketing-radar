@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>锋速体育 · 每日商业逻辑复盘内参</title>
+  <meta name="description" content="每天 08:30 自动抓取跨平台高转化商业案例，提炼底层流量、信任与成交逻辑参考。" />
+  <meta property="og:title" content="锋速体育 · 每日商业逻辑复盘内参" />
+  <meta property="og:description" content="每天 08:30 自动抓取 5 条商业营销情报，手机/电脑舒适阅读。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A5F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='32' font-family='serif' fill='%23F7F6F2'%3E锋%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #F7F6F2;
@@ -367,6 +371,10 @@
     </section>
   </main>
 
+  <footer style="max-width:960px;margin:0 auto 36px;padding:0 20px;font-size:12px;color:var(--muted);text-align:center;">
+    每天 08:30 云端自动更新 · 最近构建：2026-12-01 10:21（北京时间）
+  </footer>
+
   <div class="modal-backdrop" id="backdrop">
     <div class="drawer" id="drawer"></div>
   </div>
@@ -520,6 +528,17 @@
 
       document.getElementById("navDate").textContent = curDaily.date || summary.updated_at || "";
 
+      const viewDate = curDaily.date || "";
+      const sumDate = summary.updated_at || "";
+      const thesisEyebrow = (sumDate && viewDate && viewDate > sumDate)
+        ? `近期核心底层判断 · 沉淀于 ${sumDate}`
+        : `今日核心底层判断 · ${sumDate || viewDate}`;
+
+      const tagFreq = {};
+      items.forEach(d => (d.matched_tags || []).forEach(t => { tagFreq[t] = (tagFreq[t] || 0) + 1; }));
+      const topTags = Object.entries(tagFreq).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t]) => t);
+      const focusLine = topTags.length ? `今日聚焦：${topTags.join(" · ")}` : "点击卡片阅读摘要或逻辑拆解";
+
       todayEl.innerHTML = `
         <div class="today-bar">
           <div class="date-picker-wrap">
@@ -535,14 +554,14 @@
         </div>
 
         <article class="thesis-card">
-          <div class="eyebrow">今日核心底层判断 · ${esc(summary.updated_at || "")}</div>
+          <div class="eyebrow">${esc(thesisEyebrow)}</div>
           <h1>${esc(thesis.title || "")}</h1>
           ${formatParagraphs(thesis.body || "")}
         </article>
 
         <div class="sec-head">
           <h2>今日 5 条实时商业情报</h2>
-          <span>点击卡片阅读摘要或逻辑拆解</span>
+          <span>${esc(focusLine)}</span>
         </div>
         <div class="daily-list">
           ${items.length ? items.map((d, idx) => {

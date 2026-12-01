@@ -28,6 +28,8 @@ def test_scrapling_and_helpers() -> None:
     assert fetch_mod.detect_platform("https://m.ebrun.com/726148.html") == "m.ebrun.com"
     sc, hits = daily_discover.score_candidate("源头工厂抖音获客转化案例")
     assert sc >= 15 and "工厂" in hits and "获客" in hits
+    promo_sc, _ = daily_discover.score_candidate("某某办公版向全国商家送会员")
+    assert promo_sc < 3, f"促销软广应被过滤，当前得分: {promo_sc}"
 
 
 def test_daily_and_summary() -> None:
@@ -65,7 +67,7 @@ def test_cases_compliance_and_site() -> None:
     site_html = (PROJECT_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     assert "__SITE_DATA__" not in site_html
     assert "{{" not in site_html, "site/index.html 存在未清洗的模板残留 {{"
-    for label in ("今日复盘", "逻辑体系", "案例归档", "展开深度推演", "切换日间/柔暗模式", "导出我的笔记", "思维模型书架"):
+    for label in ("今日复盘", "逻辑体系", "案例归档", "展开深度推演", "切换日间/柔暗模式", "导出我的笔记", "思维模型书架", "og:title", "rel=\"icon\"", "（北京时间）"):
         assert label in site_html, f"site/index.html 缺少交互控件: {label}"
     assert "锋速体育" in site_html
     for bad in FORBIDDEN_TERMS + DISPATCH_PHRASES:

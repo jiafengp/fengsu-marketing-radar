@@ -10,6 +10,9 @@ import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+BJ_TZ = ZoneInfo("Asia/Shanghai")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CASES_DIR = PROJECT_ROOT / "cases"
@@ -65,11 +68,11 @@ def load_cases(cases_dir: Path = CASES_DIR) -> list[dict]:
     return cases
 
 
-def load_daily_archives(daily_dir: Path = DAILY_DIR) -> list[dict]:
-    """Load all daily/YYYY-MM-DD.json archives sorted by date descending."""
+def load_daily_archives(daily_dir: Path = DAILY_DIR, max_days: int = 30) -> list[dict]:
+    """Load recent daily/YYYY-MM-DD.json archives (capped at max_days) sorted by date descending."""
     daily_dir.mkdir(parents=True, exist_ok=True)
     archives: list[dict] = []
-    for path in sorted(daily_dir.glob("????-??-??.json"), reverse=True):
+    for path in sorted(daily_dir.glob("????-??-??.json"), reverse=True)[:max_days]:
         try:
             archives.append(json.loads(path.read_text(encoding="utf-8")))
         except Exception:
@@ -196,6 +199,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>锋速体育 · 每日商业逻辑复盘内参</title>
+  <meta name="description" content="每天 08:30 自动抓取跨平台高转化商业案例，提炼底层流量、信任与成交逻辑参考。" />
+  <meta property="og:title" content="锋速体育 · 每日商业逻辑复盘内参" />
+  <meta property="og:description" content="每天 08:30 自动抓取 5 条商业营销情报，手机/电脑舒适阅读。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A5F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='32' font-family='serif' fill='%23F7F6F2'%3E锋%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #F7F6F2;
@@ -559,6 +566,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <footer style="max-width:960px;margin:0 auto 36px;padding:0 20px;font-size:12px;color:var(--muted);text-align:center;">
+    每天 08:30 云端自动更新 · 最近构建：__BUILT_AT__（北京时间）
+  </footer>
+
   <div class="modal-backdrop" id="backdrop">
     <div class="drawer" id="drawer"></div>
   </div>
@@ -712,6 +723,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       document.getElementById("navDate").textContent = curDaily.date || summary.updated_at || "";
 
+      const viewDate = curDaily.date || "";
+      const sumDate = summary.updated_at || "";
+      const thesisEyebrow = (sumDate && viewDate && viewDate > sumDate)
+        ? `近期核心底层判断 · 沉淀于 ${sumDate}`
+        : `今日核心底层判断 · ${sumDate || viewDate}`;
+
+      const tagFreq = {};
+      items.forEach(d => (d.matched_tags || []).forEach(t => { tagFreq[t] = (tagFreq[t] || 0) + 1; }));
+      const topTags = Object.entries(tagFreq).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t]) => t);
+      const focusLine = topTags.length ? `今日聚焦：${topTags.join(" · ")}` : "点击卡片阅读摘要或逻辑拆解";
+
       todayEl.innerHTML = `
         <div class="today-bar">
           <div class="date-picker-wrap">
@@ -727,14 +749,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
 
         <article class="thesis-card">
-          <div class="eyebrow">今日核心底层判断 · ${esc(summary.updated_at || "")}</div>
+          <div class="eyebrow">${esc(thesisEyebrow)}</div>
           <h1>${esc(thesis.title || "")}</h1>
           ${formatParagraphs(thesis.body || "")}
         </article>
 
         <div class="sec-head">
           <h2>今日 5 条实时商业情报</h2>
-          <span>点击卡片阅读摘要或逻辑拆解</span>
+          <span>${esc(focusLine)}</span>
         </div>
         <div class="daily-list">
           ${items.length ? items.map((d, idx) => {
@@ -1323,7 +1345,8 @@ def build_all() -> tuple[int, Path, Path]:
     SITE_DATA_PATH.write_text(json.dumps(site_data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     safe_json = json.dumps(site_data, ensure_ascii=False).replace("</", "<\\/")
-    html = HTML_TEMPLATE.replace("__SITE_DATA__", safe_json)
+    built_at = datetime.now(BJ_TZ).strftime("%Y-%m-%d %H:%M")
+    html = HTML_TEMPLATE.replace("__SITE_DATA__", safe_json).replace("__BUILT_AT__", built_at)
     SITE_INDEX_PATH.write_text(html, encoding="utf-8")
     BOARD_PATH.write_text(html, encoding="utf-8")
     return len(cases), SITE_INDEX_PATH, BOARD_PATH

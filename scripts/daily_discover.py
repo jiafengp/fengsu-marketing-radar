@@ -200,8 +200,26 @@ def clean_article_title(title: str) -> str:
     return re.sub(r"\s+", " ", title).strip()
 
 
-def make_summary_snippet(content: str, title: str = "", limit: int = 135) -> str:
-    """Extract a clean readable excerpt skipping template/nav/aggregator noise."""
+def make_summary_snippet(content: str, title: str = "", limit: int = 120) -> str:
+    """Extract a concise 1-2 sentence summary skipping template/nav noise."""
+    joined = " ".join(_clean_paragraphs(content, title)[:3])
+    return (joined[:limit] + "…") if len(joined) > limit else joined
+
+
+def make_clean_excerpt(content: str, title: str = "", max_chars: int = 900) -> str:
+    """Extract multi-paragraph readable excerpt separated by blank lines."""
+    paras = _clean_paragraphs(content, title)
+    out: list[str] = []
+    total = 0
+    for p in paras:
+        if total + len(p) > max_chars and out:
+            break
+        out.append(p)
+        total += len(p)
+    return "\n\n".join(out)
+
+
+def _clean_paragraphs(content: str, title: str = "") -> list[str]:
     noise_tokens = (
         "{{", "}}", "开通会员", "立即登录", "点我注册", "查看权益", "分享:",
         "邦小白快读", "欢迎公众号后台留言", "精选每周值得关注", "总1：", "总：", "全文速览",
@@ -215,8 +233,7 @@ def make_summary_snippet(content: str, title: str = "", limit: int = 135) -> str
         if clean_title and re.sub(r"\s+", "", p).startswith(clean_title[:12]):
             continue
         paras.append(p)
-    joined = " ".join(paras[:8])
-    return (joined[:limit] + "…") if len(joined) > limit else joined
+    return paras
 
 
 def run_daily(limit: int = 5, dry_run: bool = False, reset_today: bool = False, fast_only: bool = False) -> dict:
@@ -259,8 +276,8 @@ def run_daily(limit: int = 5, dry_run: bool = False, reset_today: bool = False, 
             "matched_tags": cand["matched_tags"][:6],
             "char_count": rec["char_count"],
             "status": rec["status"],
-            "snippet": make_summary_snippet(rec["content"], clean_t, limit=135),
-            "excerpt": make_summary_snippet(rec["content"], clean_t, limit=900),
+            "snippet": make_summary_snippet(rec["content"], clean_t, limit=120),
+            "excerpt": make_clean_excerpt(rec["content"], clean_t, max_chars=900),
             "raw_md": f"raw/{md_path.name}",
         })
         new_urls.append(cand["url"])

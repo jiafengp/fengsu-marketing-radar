@@ -217,7 +217,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --radius: 16px;
       --shadow: 0 6px 24px rgba(28, 25, 23, 0.045);
       --body-size: 15px;
-      --body-lh: 1.85;
+      --body-lh: 1.9;
       --serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
     }
     body.dark-mode {
@@ -239,7 +239,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --star-bg: rgba(251, 191, 36, 0.14);
       --shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
     }
-    body.large-text { --body-size: 17px; --body-lh: 1.92; }
+    body.large-text { --body-size: 17px; --body-lh: 1.96; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -248,10 +248,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--text);
       font-size: var(--body-size);
       line-height: var(--body-lh);
-      letter-spacing: 0.012em;
+      letter-spacing: 0.024em;
       -webkit-font-smoothing: antialiased;
       transition: background 0.2s ease, color 0.2s ease;
     }
+    .prose-p { margin: 0 0 14px; color: var(--text-2); }
+    .prose-p:last-child { margin-bottom: 0; }
     .glass-nav {
       position: sticky; top: 0; z-index: 20;
       background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -302,29 +304,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .sec-head h2 { font-family: var(--serif); margin: 0; font-size: 18px; font-weight: 700; }
     .sec-head span { font-size: 13px; color: var(--muted); }
 
-    /* Ghost-UI 极简列表 */
+    /* 独立呼吸卡片列表 */
     .daily-list {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      box-shadow: var(--shadow); overflow: hidden;
+      display: flex; flex-direction: column; gap: 14px;
     }
     .daily-item {
-      padding: 18px 24px; cursor: pointer; transition: background 0.14s ease;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px 24px; cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
     }
-    .daily-item + .daily-item { border-top: 1px solid var(--border); }
-    .daily-item:hover { background: var(--surface-warm); }
+    .daily-item:hover { background: var(--surface-warm); transform: translateY(-1px); }
     .daily-item.is-read { opacity: 0.68; }
     .daily-row { display: flex; align-items: flex-start; gap: 12px; }
-    .unread-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; background: var(--ink-blue); }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; flex-shrink: 0; background: var(--ink-blue); }
     .daily-item.is-read .unread-dot { background: rgba(128,128,128,0.28); }
     .daily-content { flex: 1; min-width: 0; }
     .daily-top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12.5px; color: var(--muted); margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12.5px; color: var(--muted); margin-bottom: 8px;
     }
-    .daily-right-meta { display: flex; align-items: center; gap: 10px; }
-    .daily-item h4 { margin: 0 0 4px; font-size: 16px; line-height: 1.5; color: var(--text); }
+    .daily-right-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .daily-item h4 { margin: 0 0 8px; font-size: 16.5px; line-height: 1.55; color: var(--text); font-weight: 600; }
     .daily-item p {
-      margin: 0; font-size: 13.5px; color: var(--muted); max-width: 46em;
+      margin: 0; font-size: 14px; line-height: 1.8; color: var(--muted); max-width: 44em;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .note-badge {
@@ -484,9 +486,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     a:hover { text-decoration: underline; }
     @media (max-width: 720px) {
       .dim-grid, .cases-grid { grid-template-columns: 1fr; }
-      .thesis-card, .dim-card, .angles-shell, .evo-list, .shelf-card { padding: 18px 16px; }
-      .daily-item, .compact-row { padding: 15px 16px; }
-      .drawer-sticky, .anchor-bar, .drawer-body { padding-left: 16px; padding-right: 16px; }
+      .main { padding: 0 14px; margin-top: 18px; }
+      .glass-nav { padding: 0 14px; }
+      .nav-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 0; min-height: auto; }
+      .brand { justify-content: space-between; }
+      .brand-sub { display: none; }
+      .nav-right { width: 100%; justify-content: space-between; gap: 8px; }
+      .nav-right .tabs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .nav-right .tab-btn { padding: 7px 4px; font-size: 13px; text-align: center; }
+      .thesis-card, .dim-card, .angles-shell, .evo-list, .shelf-card { padding: 20px 18px; }
+      .thesis-card h1 { font-size: 19px; }
+      .daily-item { padding: 18px 16px; }
+      .compact-row { padding: 15px 16px; }
+      .drawer-sticky { padding: 10px 16px; }
+      .anchor-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px; }
+      .anchor-btn { flex-shrink: 0; }
+      .drawer-body { padding: 20px 16px 56px; }
     }
   </style>
 </head>
@@ -504,12 +519,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button class="tab-btn" data-tab="archive">案例归档</button>
         </div>
         <div class="pill-toggle" title="切换日间/柔暗模式">
-          <button class="pill-btn active" id="themeDay">日间</button>
-          <button class="pill-btn" id="themeNight">柔暗</button>
+          <button class="pill-btn active" id="themeDay">☀</button>
+          <button class="pill-btn" id="themeNight">🌙</button>
         </div>
         <div class="pill-toggle" title="切换阅读字号">
-          <button class="pill-btn active" id="fontStd">标准</button>
-          <button class="pill-btn" id="fontLg">大字</button>
+          <button class="pill-btn active" id="fontStd">A</button>
+          <button class="pill-btn" id="fontLg">A+</button>
         </div>
       </div>
     </div>
@@ -596,6 +611,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         .replace(/"/g, "&quot;");
     }
 
+    function formatParagraphs(text) {
+      const raw = String(text ?? "").trim();
+      if (!raw) return "";
+      const blocks = raw.split(/\n{2,}/);
+      const out = [];
+      blocks.forEach(b => {
+        const clean = b.trim();
+        if (!clean) return;
+        if (clean.length <= 95) { out.push(clean); return; }
+        const sents = clean.split(/(?<=[。！？])/);
+        let buf = "";
+        sents.forEach(s => {
+          if (!s.trim()) return;
+          buf += s;
+          if (buf.length >= 85) { out.push(buf.trim()); buf = ""; }
+        });
+        if (buf.trim()) out.push(buf.trim());
+      });
+      return out.map(p => `<p class="prose-p">${esc(p)}</p>`).join("");
+    }
+
     function applyFontSize(large) {
       document.body.classList.toggle("large-text", large);
       fontStdBtn.classList.toggle("active", !large);
@@ -652,7 +688,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           ${visible.map(a => `
             <div class="angle-block">
               <h3>${esc(a.angle_name)}</h3>
-              <p>${esc(a.reasoning)}</p>
+              ${formatParagraphs(a.reasoning)}
               <div class="tradeoff-quote">${esc(a.trade_offs)}</div>
             </div>
           `).join("")}
@@ -693,12 +729,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <article class="thesis-card">
           <div class="eyebrow">今日核心底层判断 · ${esc(summary.updated_at || "")}</div>
           <h1>${esc(thesis.title || "")}</h1>
-          <p>${esc(thesis.body || "")}</p>
+          ${formatParagraphs(thesis.body || "")}
         </article>
 
         <div class="sec-head">
           <h2>今日 5 条实时商业情报</h2>
-          <span>点击整行直接阅读多维逻辑拆解</span>
+          <span>点击卡片阅读摘要或逻辑拆解</span>
         </div>
         <div class="daily-list">
           ${items.length ? items.map((d, idx) => {
@@ -713,14 +749,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                   <span class="unread-dot" title="${isRead ? "已读" : "未读"}"></span>
                   <div class="daily-content">
                     <div class="daily-top">
-                      <span><strong>0${idx + 1} · ${esc(d.source)}</strong> · ${esc((d.matched_tags || []).join(" / ") || "商业实战")}</span>
+                      <span><strong>0${idx + 1} · ${esc(d.source)}</strong></span>
                       <span class="daily-right-meta">
-                        <span class="note-badge">${mc ? `深度拆解 · 约 ${mc.read_minutes || 2} 分钟` : "实时速览"}</span>
-                        <a href="${esc(d.url)}" target="_blank" rel="noopener" class="ext-link" onclick="event.stopPropagation()">原文 ↗</a>
+                        <span class="note-badge">${mc ? `深度拆解 · ${mc.read_minutes || 2}分` : "实时速览"}</span>
                         <button class="icon-star ${isStar ? "starred" : ""}" data-star="${esc(key)}" title="收藏">${isStar ? "★" : "☆"}</button>
                       </span>
                     </div>
-                    <h4>${esc(d.title)}${hasNote ? `<span class="note-badge">✎ 有笔记</span>` : ""}</h4>
+                    <h4>${esc(d.title)}${hasNote ? `<span class="note-badge">✎</span>` : ""}</h4>
                     <p>${esc(d.snippet || "")}</p>
                   </div>
                 </div>
@@ -801,7 +836,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               <div>
                 <button class="ghost-btn toggle-deep-btn" data-idx="${i}">展开深度推演 ▾</button>
               </div>
-              <div class="deep-box" id="deepBox-${i}">${esc(d.deep_analysis)}</div>
+              <div class="deep-box" id="deepBox-${i}">${formatParagraphs(d.deep_analysis)}</div>
               <div class="rel-cases">
                 ${(d.related_cases || []).map(title => {
                   const found = cases.find(c => c.title === title || c.title.includes(title.slice(0, 8)));
@@ -1006,7 +1041,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">发布/抓取：${esc(d.published_at || d.fetched_at || "")} · 约 ${d.char_count || 0} 字</div>
           <div class="reader-sec" style="margin-top:0;">
             <h4>实时正文核心节选</h4>
-            <p style="color:var(--text-2);white-space:pre-line;">${esc(bodyText)}</p>
+            ${formatParagraphs(bodyText)}
           </div>
           <div class="reader-sec">
             <h4>✎ 我的随手启发 <span id="noteSavedHint" style="font-weight:400;font-size:12px;color:var(--muted);">（自动保存至本机）</span></h4>

@@ -11,6 +11,14 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
+from zoneinfo import ZoneInfo
+
+BJ_TZ = ZoneInfo("Asia/Shanghai")
+
+
+def now_bj() -> datetime:
+    """Return current Beijing time (Asia/Shanghai)."""
+    return datetime.now(BJ_TZ)
 
 from bs4 import BeautifulSoup
 from scrapling.fetchers import Fetcher
@@ -128,7 +136,7 @@ def discover_from_source(src: dict) -> list[dict]:
 def load_seen_urls(reset_today: bool = False) -> set[str]:
     """Load previously captured URLs from history and existing cases."""
     seen: set[str] = set()
-    today_str = datetime.now().strftime("%Y-%m-%d")
+    today_str = now_bj().strftime("%Y-%m-%d")
     if HISTORY_PATH.exists() and not reset_today:
         data = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
         seen.update(data.get("urls", []))
@@ -196,7 +204,7 @@ def make_summary_snippet(content: str, title: str = "", limit: int = 135) -> str
     """Extract a clean readable excerpt skipping template/nav/aggregator noise."""
     noise_tokens = (
         "{{", "}}", "开通会员", "立即登录", "点我注册", "查看权益", "分享:",
-        "邦小白快读", "欢迎公众号后台留言", "精选每周值得关注", "总1：", "全文速览",
+        "邦小白快读", "欢迎公众号后台留言", "精选每周值得关注", "总1：", "总：", "全文速览",
     )
     clean_title = re.sub(r"\s+", "", clean_article_title(title))
     paras: list[str] = []
@@ -207,7 +215,7 @@ def make_summary_snippet(content: str, title: str = "", limit: int = 135) -> str
         if clean_title and re.sub(r"\s+", "", p).startswith(clean_title[:12]):
             continue
         paras.append(p)
-    joined = " ".join(paras[:3])
+    joined = " ".join(paras[:8])
     return (joined[:limit] + "…") if len(joined) > limit else joined
 
 
@@ -245,22 +253,23 @@ def run_daily(limit: int = 5, dry_run: bool = False, reset_today: bool = False, 
             "source": cand["source"],
             "platform": rec["platform"],
             "url": cand["url"],
-            "published_at": cand["published_at"] or datetime.now().strftime("%Y-%m-%d"),
+            "published_at": cand["published_at"] or now_bj().strftime("%Y-%m-%d"),
             "fetched_at": rec["fetched_at"],
             "score": cand["score"],
             "matched_tags": cand["matched_tags"][:6],
             "char_count": rec["char_count"],
             "status": rec["status"],
-            "snippet": make_summary_snippet(rec["content"], clean_t),
+            "snippet": make_summary_snippet(rec["content"], clean_t, limit=135),
+            "excerpt": make_summary_snippet(rec["content"], clean_t, limit=900),
             "raw_md": f"raw/{md_path.name}",
         })
         new_urls.append(cand["url"])
         print(f"  -> 入选 ({rec['char_count']} 字) saved={md_path.name}")
 
-    today_str = datetime.now().strftime("%Y-%m-%d")
+    today_str = now_bj().strftime("%Y-%m-%d")
     payload = {
         "date": today_str,
-        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "generated_at": now_bj().isoformat(timespec="seconds"),
         "target_count": limit,
         "actual_count": len(picked),
         "items": picked,

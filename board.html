@@ -523,7 +523,7 @@
                     <div class="daily-top">
                       <span><strong>0${idx + 1} · ${esc(d.source)}</strong> · ${esc((d.matched_tags || []).join(" / ") || "商业实战")}</span>
                       <span class="daily-right-meta">
-                        ${mc ? `<span>约 ${mc.read_minutes || 2} 分钟</span>` : ""}
+                        <span class="note-badge">${mc ? `深度拆解 · 约 ${mc.read_minutes || 2} 分钟` : "实时速览"}</span>
                         <a href="${esc(d.url)}" target="_blank" rel="noopener" class="ext-link" onclick="event.stopPropagation()">原文 ↗</a>
                         <button class="icon-star ${isStar ? "starred" : ""}" data-star="${esc(key)}" title="收藏">${isStar ? "★" : "☆"}</button>
                       </span>
@@ -554,10 +554,8 @@
           if (item) {
             openDrawer(item);
           } else if (row.dataset.url) {
-            readIds.add(row.dataset.url);
-            saveSet(STORE_READ, readIds);
-            renderToday();
-            window.open(row.dataset.url, "_blank", "noopener");
+            const dItem = items.find(x => x.url === row.dataset.url);
+            if (dItem) openDailyDrawer(dItem);
           }
         };
       });
@@ -784,6 +782,73 @@
         `渠道复利视角：${b2b.channel_compounding}`,
         note ? `\n【我的随手启发】\n${note}` : ""
       ].filter(Boolean).join("\n");
+    }
+
+    function openDailyDrawer(d) {
+      const key = d.url;
+      readIds.add(key);
+      saveSet(STORE_READ, readIds);
+      renderToday();
+
+      const isStar = starIds.has(key);
+      const savedNote = notesMap[key] || "";
+      const bodyText = d.excerpt || d.snippet || "暂无正文节选，请点击右上角「阅读原文」。";
+
+      drawerEl.innerHTML = `
+        <div class="drawer-sticky">
+          <span style="font-size:13px;color:var(--muted);">实时速览 · ${esc(d.source)}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="icon-star ${isStar ? "starred" : ""}" id="drawerStarBtn" title="收藏">${isStar ? "★ 已收藏" : "☆ 收藏"}</button>
+            <button class="btn" id="markUnreadBtn">标为未读</button>
+            <a class="btn btn-primary" href="${esc(d.url)}" target="_blank" rel="noopener">阅读原文 ↗</a>
+            <button class="btn" id="closeBtn">关闭</button>
+          </div>
+        </div>
+        <div class="read-progress"><div class="read-progress-bar" id="readProgressBar"></div></div>
+        <div class="drawer-body">
+          <div class="badges" style="margin-bottom:8px;">
+            ${(d.matched_tags || []).map(t => `<span class="badge badge-model">${esc(t)}</span>`).join("")}
+            <span class="badge badge-plat">${esc(d.source)}</span>
+          </div>
+          <h2>${esc(d.title)}</h2>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">发布/抓取：${esc(d.published_at || d.fetched_at || "")} · 约 ${d.char_count || 0} 字</div>
+          <div class="reader-sec" style="margin-top:0;">
+            <h4>实时正文核心节选</h4>
+            <p style="color:var(--text-2);white-space:pre-line;">${esc(bodyText)}</p>
+          </div>
+          <div class="reader-sec">
+            <h4>✎ 我的随手启发 <span id="noteSavedHint" style="font-weight:400;font-size:12px;color:var(--muted);">（自动保存至本机）</span></h4>
+            <textarea class="note-box" id="caseNoteInput" placeholder="记一句给自己的思考备忘…">${esc(savedNote)}</textarea>
+          </div>
+        </div>
+      `;
+
+      drawerEl.scrollTop = 0;
+      document.getElementById("closeBtn").onclick = () => backdropEl.classList.remove("open");
+      document.getElementById("drawerStarBtn").onclick = () => {
+        toggleStar(key);
+        const nowStar = starIds.has(key);
+        const sb = document.getElementById("drawerStarBtn");
+        sb.classList.toggle("starred", nowStar);
+        sb.textContent = nowStar ? "★ 已收藏" : "☆ 收藏";
+      };
+      document.getElementById("markUnreadBtn").onclick = () => {
+        readIds.delete(key);
+        saveSet(STORE_READ, readIds);
+        renderToday();
+        backdropEl.classList.remove("open");
+      };
+      const noteInput = document.getElementById("caseNoteInput");
+      const noteHint = document.getElementById("noteSavedHint");
+      noteInput.oninput = () => {
+        const val = noteInput.value;
+        if (val.trim()) notesMap[key] = val; else delete notesMap[key];
+        saveNotes(notesMap);
+        noteHint.textContent = "（已自动保存）";
+        renderToday();
+      };
+      backdropEl.dataset.activeId = key;
+      backdropEl.classList.add("open");
     }
 
     function openDrawer(c) {

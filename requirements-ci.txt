@@ -1,4 +1,2 @@
-scrapling
-curl-cffi
+scrapling[fetchers]
 beautifulsoup4
-lxml

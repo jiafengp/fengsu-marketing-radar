@@ -177,7 +177,7 @@ def render_index_markdown(cases: list[dict], daily: dict) -> str:
     ]
     daily_block = "\n".join(daily_lines) if daily_lines else "（今日尚未运行实时抓取）"
 
-    return f"""# 锋速体育 · 每日商业逻辑复盘与案例库
+    return f"""# 锋速 · 商业思维内参
 
 > 更新时间：{now}｜深度逻辑拆解：**{len(cases)}** 篇｜今日实时情报：**{len(daily.get('items', []))}** 条｜轻量化阅读站：[site/index.html](site/index.html)
 
@@ -198,9 +198,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>锋速体育 · 每日商业逻辑复盘内参</title>
+  <title>锋速 · 商业思维内参</title>
   <meta name="description" content="每天 08:30 自动抓取跨平台高转化商业案例，提炼底层流量、信任与成交逻辑参考。" />
-  <meta property="og:title" content="锋速体育 · 每日商业逻辑复盘内参" />
+  <meta property="og:title" content="锋速 · 商业思维内参" />
   <meta property="og:description" content="每天 08:30 自动抓取 5 条商业营销情报，手机/电脑舒适阅读。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A5F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='32' font-family='serif' fill='%23F7F6F2'%3E锋%3C/text%3E%3C/svg%3E" />
   <style>
@@ -516,7 +516,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <header class="glass-nav">
     <div class="nav-inner">
       <div class="brand">
-        <span class="brand-title">锋速体育 · 商业逻辑内参</span>
+        <span class="brand-title">锋速 · 商业思维内参</span>
         <span class="brand-sub" id="navDate"></span>
       </div>
       <div class="nav-right">

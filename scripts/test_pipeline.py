@@ -67,7 +67,7 @@ def test_cases_compliance_and_site() -> None:
     site_html = (PROJECT_ROOT / "site" / "index.html").read_text(encoding="utf-8")
     assert "__SITE_DATA__" not in site_html
     assert "{{" not in site_html, "site/index.html 存在未清洗的模板残留 {{"
-    for label in ("今日复盘", "逻辑体系", "案例归档", "展开深度推演", "切换日间/柔暗模式", "导出我的笔记", "思维模型书架", "og:title", "rel=\"icon\"", "（北京时间）"):
+    for label in ("锋速 · 商业思维内参", "今日复盘", "逻辑体系", "案例归档", "展开深度推演", "切换日间/柔暗模式", "导出我的笔记", "思维模型书架", "og:title", "rel=\"icon\"", "（北京时间）"):
         assert label in site_html, f"site/index.html 缺少交互控件: {label}"
     assert "锋速体育" in site_html
     for bad in FORBIDDEN_TERMS + DISPATCH_PHRASES:

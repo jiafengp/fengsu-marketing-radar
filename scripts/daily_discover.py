@@ -239,8 +239,25 @@ def _clean_paragraphs(content: str, title: str = "") -> list[str]:
     return paras
 
 
-def run_daily(limit: int = 5, dry_run: bool = False, reset_today: bool = False, fast_only: bool = False) -> dict:
+def run_daily(
+    limit: int = 5,
+    dry_run: bool = False,
+    reset_today: bool = False,
+    fast_only: bool = False,
+    skip_if_today_exists: bool = False,
+) -> dict:
     """Discover and fetch up to `limit` fresh real-time articles."""
+    today_str = now_bj().strftime("%Y-%m-%d")
+    today_path = DAILY_DIR / f"{today_str}.json"
+    if skip_if_today_exists and not reset_today and not dry_run and today_path.exists():
+        try:
+            existing = json.loads(today_path.read_text(encoding="utf-8"))
+            if existing.get("actual_count", 0) >= limit:
+                print(f"今日 ({today_str}) 已有 {existing['actual_count']} 条抓取记录，跳过重复抓取。")
+                return existing
+        except (OSError, json.JSONDecodeError):
+            pass
+
     all_candidates: list[dict] = []
     for src in SOURCES:
         found = discover_from_source(src)
@@ -318,8 +335,15 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="只预览候选打分，不落盘抓取")
     parser.add_argument("--reset-today", action="store_true", help="忽略今日已抓记录重新抓取")
     parser.add_argument("--fast-only", action="store_true", help="仅使用 HTTP 快速抓取（适用于 CI 云端环境）")
+    parser.add_argument("--skip-if-today-exists", action="store_true", help="今日已满额抓取时跳过重复执行")
     args = parser.parse_args()
-    run_daily(limit=args.limit, dry_run=args.dry_run, reset_today=args.reset_today, fast_only=args.fast_only)
+    run_daily(
+        limit=args.limit,
+        dry_run=args.dry_run,
+        reset_today=args.reset_today,
+        fast_only=args.fast_only,
+        skip_if_today_exists=args.skip_if_today_exists,
+    )
     return 0
 
 

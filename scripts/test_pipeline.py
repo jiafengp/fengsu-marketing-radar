@@ -73,6 +73,10 @@ def test_cases_compliance_and_site() -> None:
     for bad in FORBIDDEN_TERMS + DISPATCH_PHRASES:
         assert bad not in site_html, f"site/index.html 命中禁用词或派单式文案: {bad}"
 
+    wf_text = (PROJECT_ROOT / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
+    assert "'13 0 * * *'" in wf_text and "'47 0 * * *'" in wf_text, "workflow 缺少避峰双定时 cron"
+    assert "skip_if_today_exists" in daily_discover.run_daily.__code__.co_varnames, "daily_discover.run_daily 缺少幂等参数"
+
 
 def main() -> int:
     test_scrapling_and_helpers()

@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # UTC 00:30 = 北京时间每天 08:30
-    - cron: '30 0 * * *'
+    # UTC 00:13 & 00:47 = 北京时间 08:13（避峰主定时）与 08:47（云端兜底重试）
+    - cron: '13 0 * * *'
+    - cron: '47 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,39 +28,64 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check if today already fetched
+        id: check
+        if: github.event_name == 'schedule'
+        run: |
+          TODAY=$(TZ=Asia/Shanghai date +%Y-%m-%d)
+          SKIP=$(python3 - "$TODAY" <<'EOF'
+          import json, sys
+          from pathlib import Path
+          p = Path(f"daily/{sys.argv[1]}.json")
+          if p.exists():
+              try:
+                  d = json.loads(p.read_text(encoding="utf-8"))
+                  if d.get("actual_count", 0) >= 5:
+                      print("true")
+                      sys.exit(0)
+              except Exception:
+                  pass
+          print("false")
+          EOF
+          )
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+
       - name: Setup Python 3.12
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.check.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Fetch daily 5 cases & rebuild site
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.check.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-ci.txt
-          python scripts/daily_discover.py --limit 5 --fast-only || true
+          python scripts/daily_discover.py --limit 5 --fast-only --skip-if-today-exists || true
           python scripts/build_site.py
 
       - name: Commit & push daily updates
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.check.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add daily/ site/ INDEX.md board.html
           if ! git diff --staged --quiet; then
-            git commit -m "chore: daily 5 marketing cases update ($(date -u +%Y-%m-%d))"
+            git commit -m "chore: daily 5 marketing cases update ($(TZ=Asia/Shanghai date +%Y-%m-%d))"
             git push
           fi
 
       - name: Setup Pages
+        if: steps.check.outputs.skip != 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload site artifact
+        if: steps.check.outputs.skip != 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
       - name: Deploy to GitHub Pages
+        if: steps.check.outputs.skip != 'true'
         id: deployment
         uses: actions/deploy-pages@v4

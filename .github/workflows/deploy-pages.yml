@@ -16,14 +16,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  update-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -85,7 +84,14 @@ jobs:
         with:
           path: site
 
+  deploy:
+    needs: build
+    if: needs.build.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
-        if: steps.check.outputs.skip != 'true'
         id: deployment
         uses: actions/deploy-pages@v4

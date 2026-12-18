@@ -199,25 +199,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>锋速 · 商业思维内参</title>
+  <link rel="stylesheet" href="https://hub.gdzuqiufu.com/shared/fengsu-ui-kit.css" />
+  <script src="https://hub.gdzuqiufu.com/shared/hub-bridge.js"></script>
   <meta name="description" content="每天 08:30 自动抓取跨平台高转化商业案例，提炼底层流量、信任与成交逻辑参考。" />
   <meta property="og:title" content="锋速 · 商业思维内参" />
   <meta property="og:description" content="每天 08:30 自动抓取 5 条商业营销情报，手机/电脑舒适阅读。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A5F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='32' font-family='serif' fill='%23F7F6F2'%3E锋%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #F7F6F2;
-      --nav-bg: rgba(247, 246, 242, 0.88);
-      --sticky-bg: rgba(255, 255, 255, 0.94);
-      --surface: #FFFFFF;
-      --surface-warm: #FAF8F3;
-      --surface-tea: #FAF6EE;
-      --tea-text: #5C4727;
-      --text: #1F1E1B;
-      --text-2: #3F3D38;
-      --muted: #6E6A63;
-      --border: rgba(28, 25, 23, 0.08);
-      --ink-blue: #1E3A5F;
-      --ink-blue-soft: #EEF3F8;
+      --bg: var(--fs-bg-canvas, #FAFAFA);
+      --nav-bg: var(--fs-glass-bg, rgba(250, 250, 250, 0.88));
+      --sticky-bg: var(--fs-glass-popover, rgba(255, 255, 255, 0.94));
+      --surface: var(--fs-bg-card, #FFFFFF);
+      --surface-warm: var(--fs-bg-soft, #F4F4F5);
+      --surface-tea: var(--fs-bg-soft, #F4F4F5);
+      --tea-text: var(--fs-text-sec, #3F3F46);
+      --text: var(--fs-text-main, #09090B);
+      --text-2: var(--fs-text-sec, #3F3F46);
+      --muted: var(--fs-text-muted, #71717A);
+      --border: var(--fs-border, rgba(9, 9, 11, 0.08));
+      --ink-blue: var(--fs-brand, #18181B);
+      --ink-blue-soft: var(--fs-bg-soft, #F4F4F5);
       --sage: #2E6B62;
       --star: #D97706;
       --star-bg: #FFFBEB;
@@ -227,7 +229,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --body-lh: 1.9;
       --serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
     }
-    body.dark-mode {
+    body.dark-mode, html[data-theme="obsidian"] body, html[data-theme="dark"] body {
       --bg: #171614;
       --nav-bg: rgba(23, 22, 20, 0.88);
       --sticky-bg: rgba(33, 32, 29, 0.94);
@@ -248,6 +250,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     body.large-text { --body-size: 17px; --body-lh: 1.96; }
     * { box-sizing: border-box; }
+    html.in-hub-embed .glass-nav .brand,
+    html.in-hub-embed #themeDay,
+    html.in-hub-embed #themeNight { display: none !important; }
+    html.in-hub-embed main, html.in-hub-embed .container, html.in-hub-embed .wrap { padding-top: 12px !important; }
+    html.in-hub-embed h1, html.in-hub-embed h2 { letter-spacing: -0.01em; }
+    html.in-hub-embed body.dark-mode { background: #141416 !important; color: #e7e3da !important; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -526,8 +534,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button class="tab-btn" data-tab="archive">案例归档</button>
         </div>
         <div class="pill-toggle" title="切换日间/柔暗模式">
-          <button class="pill-btn active" id="themeDay">☀</button>
-          <button class="pill-btn" id="themeNight">🌙</button>
+          <button class="pill-btn active" id="themeDay" aria-label="日间模式"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+          <button class="pill-btn" id="themeNight" aria-label="夜间模式"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
         </div>
         <div class="pill-toggle" title="切换阅读字号">
           <button class="pill-btn active" id="fontStd">A</button>
@@ -1048,7 +1056,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span style="font-size:13px;color:var(--muted);">实时速览 · ${esc(d.source)}</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button class="icon-star ${isStar ? "starred" : ""}" id="drawerStarBtn" title="收藏">${isStar ? "★ 已收藏" : "☆ 收藏"}</button>
-            <button class="btn" id="markUnreadBtn">标为未读</button>
+            <button class="btn" id="dailySendIpBtn">送去 IP 口播</button>
+            <button class="btn" id="dailySendViralBtn">送去爆款图文</button>
+            <button class="btn" id="dailySendGeoBtn">送去 GEO</button>
+            <button class="btn" id="dailyCopyBtn">复制思路</button>
             <a class="btn btn-primary" href="${esc(d.url)}" target="_blank" rel="noopener">阅读原文 ↗</a>
             <button class="btn" id="closeBtn">关闭</button>
           </div>
@@ -1063,7 +1074,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">发布/抓取：${esc(d.published_at || d.fetched_at || "")} · 约 ${d.char_count || 0} 字</div>
           <div class="reader-sec" style="margin-top:0;">
             <h4>实时正文核心节选</h4>
-            ${formatParagraphs(bodyText)}
+            ${formatParagraphs(String(bodyText).replace(/\s*·\s*(?=\d+\.\s)/g, "\n"))}
           </div>
           <div class="reader-sec">
             <h4>✎ 我的随手启发 <span id="noteSavedHint" style="font-weight:400;font-size:12px;color:var(--muted);">（自动保存至本机）</span></h4>
@@ -1073,6 +1084,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       `;
 
       drawerEl.scrollTop = 0;
+      const bar = document.getElementById("readProgressBar");
+      drawerEl.onscroll = () => {
+        const maxScroll = drawerEl.scrollHeight - drawerEl.clientHeight;
+        if (bar) bar.style.width = maxScroll > 0 ? `${Math.min(100, Math.round((drawerEl.scrollTop / maxScroll) * 100))}%` : "0%";
+      };
       document.getElementById("closeBtn").onclick = () => backdropEl.classList.remove("open");
       document.getElementById("drawerStarBtn").onclick = () => {
         toggleStar(key);
@@ -1081,11 +1097,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         sb.classList.toggle("starred", nowStar);
         sb.textContent = nowStar ? "★ 已收藏" : "☆ 收藏";
       };
-      document.getElementById("markUnreadBtn").onclick = () => {
-        readIds.delete(key);
-        saveSet(STORE_READ, readIds);
-        renderToday();
-        backdropEl.classList.remove("open");
+      const dailyPrompt = `${d.title}\n${bodyText.slice(0, 260)}`;
+      document.getElementById("dailySendIpBtn").onclick = () => window.FengsuHubBridge && window.FengsuHubBridge.dispatchTo("ip-writer", { prompt: dailyPrompt, title: d.title, body: bodyText.slice(0, 360), sourceApp: "biz-radar" });
+      document.getElementById("dailySendViralBtn").onclick = () => window.FengsuHubBridge && window.FengsuHubBridge.dispatchTo("viral-workbench", { prompt: dailyPrompt, title: d.title, body: bodyText.slice(0, 360), sourceApp: "biz-radar" });
+      document.getElementById("dailySendGeoBtn").onclick = () => window.FengsuHubBridge && window.FengsuHubBridge.dispatchTo("geo-dispatch", { prompt: d.title, title: d.title, body: bodyText.slice(0, 360), sourceApp: "biz-radar" });
+      document.getElementById("dailyCopyBtn").onclick = async () => {
+        const txt = `# ${d.title}\n来源：${d.source}\n\n${bodyText}`;
+        try { await navigator.clipboard.writeText(txt); } catch {
+          const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0;";
+          document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} document.body.removeChild(ta);
+        }
+        document.getElementById("dailyCopyBtn").textContent = "已复制";
       };
       const noteInput = document.getElementById("caseNoteInput");
       const noteHint = document.getElementById("noteSavedHint");
@@ -1123,61 +1145,55 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <span style="font-size:13px;color:var(--muted);">约 ${c.read_minutes || 2} 分钟 · ${esc(c.platform)}</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button class="icon-star ${isStar ? "starred" : ""}" id="drawerStarBtn" title="收藏">${isStar ? "★ 已收藏" : "☆ 收藏"}</button>
-            <button class="btn" id="markUnreadBtn">标为未读</button>
-            <button class="btn btn-primary" id="copyBtn">复制逻辑笔记</button>
+            <button class="btn" id="sendToIpBtn" title="带入球衣厂思路生成 IP 口播/软文">送去 IP 口播</button>
+            <button class="btn" id="sendToViralBtn" title="带入球衣厂思路生成爆款图文">送去爆款图文</button>
+            <button class="btn" id="sendToGeoBtn" title="带入球衣厂思路生成 GEO 问答">送去 GEO</button>
+            <button class="btn btn-primary" id="copyBtn">复制思路</button>
             <button class="btn" id="closeBtn">关闭</button>
           </div>
         </div>
         <div class="read-progress"><div class="read-progress-bar" id="readProgressBar"></div></div>
-        <div class="anchor-bar">
-          <button class="anchor-btn" data-sec="sec1">01 本质</button>
-          <button class="anchor-btn" data-sec="sec2">02 流量</button>
-          <button class="anchor-btn" data-sec="sec3">03 信任</button>
-          <button class="anchor-btn" data-sec="sec4">04 边界</button>
-          <button class="anchor-btn" data-sec="sec5">05 球衣厂参考</button>
-          <button class="anchor-btn" data-sec="sec6">✎ 我的启发</button>
-        </div>
         <div class="drawer-body">
           <div class="badges" style="margin-bottom:8px;">
             ${(c.mental_models || []).map(m => `<span class="badge badge-model">${esc(m)}</span>`).join("")}
           </div>
           <h2>${esc(c.title)}</h2>
-          <div class="logic-quote" style="margin-bottom:12px;"><strong>核心底层逻辑：</strong>${esc(c.core_logic)}</div>
-          <div style="font-size:13px;color:var(--muted);">原文：<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source_title)}</a>（${esc(c.published_at)}）</div>
+          <div class="logic-quote" style="margin-bottom:12px;"><strong>一句话核心逻辑：</strong>${esc(c.core_logic)}</div>
 
-          <div class="reader-sec" id="sec1">
-            <h4>01 / 生意本质与成本利润账</h4>
-            <div class="kv"><strong>真实变现业务：</strong>${esc(be.revenue_source)}</div>
-            <div class="kv"><strong>业绩/交付证据：</strong><ul>${(be.real_evidence || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-            <div class="kv"><strong>底层经济账：</strong>${esc(be.underlying_economics)}</div>
+          <div class="reader-sec" id="sec5" style="background:rgba(24,24,27,0.02);padding:14px;border-radius:10px;border:1px solid var(--border);">
+            <h4>⚡ 怎么用到锋速卖货 / 拍视频（直接可借鉴）</h4>
+            <div class="kv"><strong>产品与供给：</strong>${esc(b2b.product_supply)}</div>
+            <div class="kv"><strong>流量与信任：</strong>${esc(b2b.traffic_trust)}</div>
+            <div class="kv"><strong>渠道与复利：</strong>${esc(b2b.channel_compounding)}</div>
           </div>
 
-          <div class="reader-sec" id="sec2">
-            <h4>02 / 流量底层机制</h4>
-            <div class="kv"><strong>注意力抓手：</strong>${esc(tl.attention_mechanism)}</div>
-            <div class="kv"><strong>平台机制契合：</strong>${esc(tl.platform_dynamics)}</div>
-            <div class="kv"><strong>心理驱动因素：</strong><ul>${(tl.psychological_drivers || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-          </div>
-
-          <div class="reader-sec" id="sec3">
-            <h4>03 / 信任架构与复利闭环</h4>
-            <div class="kv"><strong>信任如何层层建立：</strong><ul>${(cl.trust_architecture || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-            <div class="kv"><strong>真实决策路径：</strong><ol>${(cl.decision_path || []).map(x => `<li>${esc(String(x).replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ol></div>
-            <div class="kv"><strong>复利循环机制：</strong>${esc(cl.compounding_loop)}</div>
-          </div>
-
-          <div class="reader-sec" id="sec4">
-            <h4>04 / 反面思考与边界条件</h4>
-            <div class="kv"><strong>成立前提：</strong><ul>${(ct.prerequisites || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-            <div class="kv"><strong>常见失效与踩坑点：</strong><ul>${(ct.failure_modes || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-          </div>
-
-          <div class="reader-sec" id="sec5">
-            <h4>05 / 球衣源头工厂 · 多维思路参考（仅作启发）</h4>
-            <div class="kv"><strong>产品与供给视角：</strong>${esc(b2b.product_supply)}</div>
-            <div class="kv"><strong>流量与信任视角：</strong>${esc(b2b.traffic_trust)}</div>
-            <div class="kv"><strong>渠道与复利视角：</strong>${esc(b2b.channel_compounding)}</div>
-          </div>
+          <details class="reader-sec" style="margin-top:14px;">
+            <summary style="cursor:pointer;font-weight:600;font-size:13.5px;color:var(--muted);">查看原案例深度拆解（本质 / 流量 / 信任 / 边界）</summary>
+            <div style="font-size:12.5px;color:var(--muted);margin:8px 0;">原文：<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source_title)}</a>（${esc(c.published_at)}）</div>
+            <div class="reader-sec" id="sec1">
+              <h4>01 / 生意本质与成本利润账</h4>
+              <div class="kv"><strong>真实变现业务：</strong>${esc(be.revenue_source)}</div>
+              <div class="kv"><strong>业绩/交付证据：</strong><ul>${(be.real_evidence || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+              <div class="kv"><strong>底层经济账：</strong>${esc(be.underlying_economics)}</div>
+            </div>
+            <div class="reader-sec" id="sec2">
+              <h4>02 / 流量底层机制</h4>
+              <div class="kv"><strong>注意力抓手：</strong>${esc(tl.attention_mechanism)}</div>
+              <div class="kv"><strong>平台机制契合：</strong>${esc(tl.platform_dynamics)}</div>
+              <div class="kv"><strong>心理驱动因素：</strong><ul>${(tl.psychological_drivers || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            </div>
+            <div class="reader-sec" id="sec3">
+              <h4>03 / 信任架构与复利闭环</h4>
+              <div class="kv"><strong>信任如何层层建立：</strong><ul>${(cl.trust_architecture || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+              <div class="kv"><strong>真实决策路径：</strong><ol>${(cl.decision_path || []).map(x => `<li>${esc(String(x).replace(/^\d+\.\s*/, ""))}</li>`).join("")}</ol></div>
+              <div class="kv"><strong>复利循环机制：</strong>${esc(cl.compounding_loop)}</div>
+            </div>
+            <div class="reader-sec" id="sec4">
+              <h4>04 / 反面思考与边界条件</h4>
+              <div class="kv"><strong>成立前提：</strong><ul>${(ct.prerequisites || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+              <div class="kv"><strong>常见失效与踩坑点：</strong><ul>${(ct.failure_modes || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+            </div>
+          </details>
 
           <div class="reader-sec" id="sec6">
             <h4>✎ 我的随手启发 <span id="noteSavedHint" style="font-weight:400;font-size:12px;color:var(--muted);">（自动保存至本机）</span></h4>
@@ -1212,7 +1228,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         sb.classList.toggle("starred", nowStar);
         sb.textContent = nowStar ? "★ 已收藏" : "☆ 收藏";
       };
-      document.getElementById("markUnreadBtn").onclick = () => {
+      const markUnreadBtn = document.getElementById("markUnreadBtn");
+      if (markUnreadBtn) markUnreadBtn.onclick = () => {
         readIds.delete(c.id);
         saveSet(STORE_READ, readIds);
         renderToday();
@@ -1220,7 +1237,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         backdropEl.classList.remove("open");
       };
       document.getElementById("copyBtn").onclick = async () => {
-        await navigator.clipboard.writeText(toCopyText(c));
+        const txt = toCopyText(c);
+        try { await navigator.clipboard.writeText(txt); } catch {
+          const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0;";
+          document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} document.body.removeChild(ta);
+        }
         document.getElementById("copyBtn").textContent = "已复制";
       };
       const noteInput = document.getElementById("caseNoteInput");
@@ -1237,6 +1258,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (prevBtn) prevBtn.onclick = () => { const item = cases.find(x => x.id === prevId); if (item) openDrawer(item); };
       const nextBtn = document.getElementById("nextCaseBtn");
       if (nextBtn) nextBtn.onclick = () => { const item = cases.find(x => x.id === nextId); if (item) openDrawer(item); };
+      const b2bBrief = `${c.title}\n核心逻辑：${c.core_logic || ''}\n球衣厂落地思路：${b2b.traffic_trust || ''}；${b2b.product_supply || ''}`;
+      const sendIpBtn = document.getElementById("sendToIpBtn");
+      if (sendIpBtn) sendIpBtn.onclick = () => {
+        if (window.FengsuHubBridge && window.FengsuHubBridge.dispatchTo) window.FengsuHubBridge.dispatchTo("ip-writer", { prompt: b2bBrief, title: c.title, body: b2bBrief, sourceApp: "biz-radar" });
+      };
+      const sendViralBtn = document.getElementById("sendToViralBtn");
+      if (sendViralBtn) sendViralBtn.onclick = () => {
+        if (window.FengsuHubBridge && window.FengsuHubBridge.dispatchTo) window.FengsuHubBridge.dispatchTo("viral-workbench", { prompt: b2bBrief, title: c.title, body: b2bBrief, sourceApp: "biz-radar" });
+      };
+      const sendGeoBtn = document.getElementById("sendToGeoBtn");
+      if (sendGeoBtn) sendGeoBtn.onclick = () => {
+        if (window.FengsuHubBridge && window.FengsuHubBridge.dispatchTo) window.FengsuHubBridge.dispatchTo("geo-dispatch", { prompt: c.title, title: c.title, body: b2bBrief, sourceApp: "biz-radar" });
+      };
 
       backdropEl.dataset.activeId = c.id;
       backdropEl.classList.add("open");
@@ -1273,7 +1307,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (!entries.length) { alert("你还没有写过随手启发笔记，点开任意案例滑到底部即可记录。"); return; }
       const md = entries.map(([cid, text]) => {
         const c = cases.find(x => x.id === cid);
-        return `## ${c ? c.title : cid}\n\n${text.trim()}\n`;
+        const d = !c ? dailyItems.find(x => x.url === cid) : null;
+        const heading = c ? c.title : (d ? d.title : cid);
+        return `## ${heading}\n\n${text.trim()}\n`;
       }).join("\n---\n\n");
       try {
         await navigator.clipboard.writeText(md);
@@ -1319,6 +1355,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     renderLogicSystem();
     initFilters();
     renderArchive();
+    window.addEventListener("message", ev => {
+      if (ev.data && ev.data.type === "fengsu:theme") applyTheme(ev.data.theme === "dark");
+    });
   </script>
 </body>
 </html>

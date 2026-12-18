@@ -1,12 +1,15 @@
 # 锋速 · 商业思维内参
 
-基于 **Scrapling** 搭建的跨平台商业逻辑采集与思维演进系统：每天北京时间 08:30 由云端 GitHub Actions 自动抓取 5 条最新真实商业案例并更新公网站点，供老板与团队在手机微信/电脑浏览器随时查看。
+基于 **Scrapling** 搭建的跨平台商业逻辑采集与思维演进系统：每天北京时间 08:30 由云端 GitHub Actions 自动抓取 5 条最新真实商业案例，供老板与团队复盘。
+
+> **部署归属**：内部正式入口为锋速Agent 的 `radar.hub.gdzuqiufu.com`，由香港工作台鉴权并托管。GitHub Pages 旧地址在迁移完成前继续作为过渡镜像；不要将其当作内部正式入口。
 
 ## 在线访问
 
-- **公网 HTTPS 网址**：https://jiafengp.github.io/fengsu-marketing-radar/
+- **内部正式入口**：https://radar.hub.gdzuqiufu.com
+- **GitHub Pages 过渡地址**：https://jiafengp.github.io/fengsu-marketing-radar/（迁移期保留）
 - **GitHub 仓库**：https://github.com/jiafengp/fengsu-marketing-radar
-- **云端自动更新**：[.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)（每天 UTC 00:30 = 北京时间 08:30 自动抓取 5 条新情报、重建网站并发布；也可在仓库 Actions 页手动点击 `Run workflow` 立即刷新）
+- **云端自动更新**：[.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)（每天 UTC 00:30 = 北京时间 08:30 自动抓取 5 条新情报并重建；当前仍会发布到 GitHub Pages，完成迁移后再关闭 Pages 发布）
 
 ## 核心文件说明
 
